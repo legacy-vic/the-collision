@@ -196,7 +196,7 @@ window.GALAXY = {
 
   systems: [
     {
-      id: "intima", name: "Intima System", x: 1245, y: 867, faction: "nexton", sector: "nexton-core",
+      id: "intima", name: "Intima System", x: 1236, y: 860, faction: "nexton", sector: "nexton-core",
       desc: "Home system of Nexton and its three core worlds.",
       bodies: [
         { id: "intima-star", name: "Intima", type: "sun" },
@@ -333,7 +333,7 @@ window.GALAXY = {
     },
     {
       // position is a placeholder inside Nexton territory: move it freely
-      id: "hhhett", name: "Hhhett System", x: 1236, y: 858, faction: "nexton",
+      id: "hhhett", name: "Hhhett System", x: 1246, y: 873, faction: "nexton",
       desc: "A sweltering Nexton frontier system, home to the failed colony world Kurmaria.",
       bodies: [
         { id: "hhhett-star", name: "Hhhett", type: "sun" },
@@ -384,7 +384,7 @@ window.GALAXY = {
     },
     {
       // position is a placeholder on the edge of Nexton territory: move it freely
-      id: "cerulea-sys", name: "Cerulea System", x: 1243, y: 877, faction: "nexton",
+      id: "cerulea-sys", name: "Cerulea System", x: 1260, y: 868, faction: "nexton",
       desc: "A quiet system on the edge of Nexton space, where a blue moon keeps watch for pirates.",
       bodies: [
         // the star and the gas giant have no names yet
@@ -444,7 +444,7 @@ window.GALAXY = {
     },
     {
       // system Sa (only Kalakra is known so far). Position is a placeholder inside Nexton territory: move it freely
-      id: "sa", name: "Sa", x: 1249, y: 861, faction: "nexton",
+      id: "sa", name: "Sa", x: 1245, y: 870, faction: "nexton",
       bodies: [
         {
           id: "kalakra", name: "Kalakra", type: "desert", color: "#c8a24e",
@@ -464,7 +464,7 @@ window.GALAXY = {
     },
     {
       // moon of an unknown planet. Position is a placeholder inside Nexton territory: move it freely
-      id: "criffat-sys", name: "Criffat", x: 1239, y: 869, faction: "nexton",
+      id: "criffat-sys", name: "Criffat", x: 1238, y: 855, faction: "nexton",
       bodies: [
         {
           id: "criffat", name: "Criffat", type: "moon", color: "#c9a27e",
