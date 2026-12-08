@@ -17,6 +17,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
 
+  #svg { user-select: none; -webkit-user-select: none; }  /* dragging the map never selects text */
   #map { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 50%, #0b0e22 0%, #04050b 70%); }
   #stars { position: absolute; left: 0; top: 0; pointer-events: none; }
   /* Galaxy view backdrop: fades in as the collision image fades out */
@@ -560,6 +561,7 @@
   let drag = null;
   const pointers = new Map();
   svg.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse") { e.preventDefault(); getSelection()?.removeAllRanges(); document.activeElement?.blur?.(); }  // no text selection while dragging
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
     cancelAnimationFrame(anim);
