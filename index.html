@@ -166,6 +166,8 @@
   .sitelink b { font: 600 14px/1.2 var(--serif); }
   .sitelink small { display: block; color: #cfd4e4; font-size: 11.5px; margin-top: 2px; }
   .sitelink .arrow { margin-left: auto; font-size: 18px; }
+  #panel .source { margin: 14px 0 -2px; padding: 5px 0 5px 10px; border-left: 2px solid var(--accent, #5b6480); font-size: 11.5px; letter-spacing: .04em; color: #c8cede; }
+  #panel .source span { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
   #panel .lore { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: #b9c0d4; }
   #panel h4 { margin: 16px 0 6px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   #panel ul { list-style: none; margin: 0; padding: 0; }
@@ -627,7 +629,7 @@
     if (kind === "galaxy") {
       const gx = G.galaxy, held = Object.entries(G.factions).filter(([, f]) => f.polys);
       return {
-        accent: "#f3f5fb", title: gx.name, flavor: gx.desc, lore: gx.lore, kicker: "Galaxy",
+        accent: "#f3f5fb", title: gx.name, flavor: gx.desc, lore: gx.lore, source: gx.source, kicker: "Galaxy",
         meta: [["Factions", held.length], ["Star systems", G.systems.filter(s => inPoly(s.x, s.y, gx.border)).length]],
         lists: [["Factions", held.map(([fid, f]) => ({ kind: "faction", id: fid, name: f.name, color: f.color }))]],
         focus: boundsFocus([gx.border]),
@@ -636,7 +638,7 @@
     if (kind === "org") {
       const o = orgById[id], f = fac(o.faction), parent = orgById[o.parent], seat = bodyById[o.seat];
       return {
-        accent: f.color, title: o.name, flavor: o.desc, lore: o.lore, kicker: `Institution <span>· ${esc(f.short || f.name)}</span>`,
+        accent: f.color, title: o.name, flavor: o.desc, lore: o.lore, source: o.source, kicker: `Institution <span>· ${esc(f.short || f.name)}</span>`,
         meta: [o.aka?.length && ["Also known as", o.aka.join(", ")], parent && ["Part of", parent.name], seat && ["Seat", seat.name]],
         lists: [["Divisions", Object.values(orgById).filter(x => x.parent === o.id).map(x => item("org", x, x.name, f.color, "Institution"))],
                 ["Places", Object.values(markById).filter(m => m.org === o.id).map(m => item("landmark", m, m.name, f.color, m.kind))],
@@ -647,7 +649,7 @@
     if (kind === "landmark") {
       const m = markById[id], b = m.body, f = fac(b.faction), o = orgById[m.org];
       return {
-        accent: f ? f.color : bodyColor(b), title: m.name, flavor: m.desc, lore: m.lore, kicker: `${esc(m.kind || "Landmark")} <span>· ${esc(b.name)}</span>`,
+        accent: f ? f.color : bodyColor(b), title: m.name, flavor: m.desc, lore: m.lore, source: m.source, kicker: `${esc(m.kind || "Landmark")} <span>· ${esc(b.name)}</span>`,
         meta: [m.aka?.length && ["Also known as", m.aka.join(", ")], ["Location", m.location || b.name], o && ["Institution", o.name]],
         lists: [["Related", [item("body", b, b.name, bodyColor(b), typeLabel(b)), ...(o ? [item("org", o, o.name, f.color, "Institution")] : [])]]],
         focus: [b.system.x, b.system.y, fitView().k * 12],
@@ -656,7 +658,7 @@
     if (kind === "body") {
       const b = bodyById[id], s = b.system, f = fac(b.faction);
       return {
-        accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore,
+        accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore, source: b.source,
         kicker: `${esc(typeLabel(b))} <span>· ${esc(f ? f.name : (b.details?.Region || "Unclaimed"))}</span>`,
         meta: [b.aka?.length && ["Also called", b.aka.join(", ")], s.lone ? ["System", "Not yet known"] : ["System", s.name], b.orbits && bodyById[b.orbits] && ["Orbits", bodyById[b.orbits].name], ...Object.entries(b.details || {})],
         lists: [["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
@@ -669,7 +671,7 @@
       const s = sysById[id], f = fac(s.faction);
       if (s.lone) return info("body", s.lone.id);  // a lone world with no known system: show the world itself
       return {
-        accent: f ? f.color : UNCLAIMED, title: s.name, flavor: s.desc, lore: s.lore,
+        accent: f ? f.color : UNCLAIMED, title: s.name, flavor: s.desc, lore: s.lore, source: s.source,
         kicker: `Star System${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
         meta: [s.sector && ["Sector", s.sector.name], ["Bodies", s.bodies.length], s.lanes.length && ["Lanes", s.lanes.length]],
         lists: [["Bodies", s.bodies.map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))],
@@ -682,7 +684,7 @@
     if (kind === "sector") {
       const s = secById[id], f = fac(s.faction);
       return {
-        accent: facColor(s.faction), title: s.name, flavor: s.desc, lore: s.lore, kicker: `Sector${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
+        accent: facColor(s.faction), title: s.name, flavor: s.desc, lore: s.lore, source: s.source, kicker: `Sector${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
         meta: [["Held by", f ? f.name : "Unclaimed"], ["Systems", s.systems.length]],
         lists: [["Systems", s.systems.map(x => item("system", x, x.name, facColor(x.faction)))]],
         focus: s.polygon ? boundsFocus([s.polygon]) : s.systems[0] && [s.systems[0].x, s.systems[0].y, fitView().k * ZOOM.systems[1]],
@@ -692,7 +694,7 @@
       const f = fac(id), secs = G.sectors.filter(s => s.faction === id), syss = G.systems.filter(s => s.faction === id);
       const capital = G.systems.flatMap(s => s.bodies).find(b => b.capital && b.faction === id);
       return {
-        accent: f.color, title: f.name, flavor: f.desc || (f.pending ? "Lore coming soon." : ""), pending: !f.desc && f.pending, lore: f.lore, kicker: "Faction",
+        accent: f.color, title: f.name, flavor: f.desc || (f.pending ? "Lore coming soon." : ""), pending: !f.desc && f.pending, lore: f.lore, source: f.source, kicker: "Faction",
         meta: [capital && ["Capital", capital.name], ["Sectors", secs.length], ["Systems", syss.length]],
         sections: f.sections,
         lists: [["Institutions", (f.institutions || []).filter(o => !o.parent).map(o => item("org", o, o.name, f.color, o.aka?.[0]))],
@@ -716,7 +718,7 @@
         ? G.systems.filter(s => p.path.some(q => Math.hypot(s.x - q[0], s.y - q[1]) < 8))
         : G.systems.filter(s => Math.hypot(s.x - p.x, s.y - p.y) < Math.max(p.rx, p.ry) + 160);
       return {
-        accent: p.color, title: p.name, flavor: p.desc, lore: p.lore, kicker: p.kind,
+        accent: p.color, title: p.name, flavor: p.desc, lore: p.lore, source: p.source, kicker: p.kind,
         meta: [],
         lists: [["Nearby", near.map(s => item("system", s, s.name, facColor(s.faction)))]],
         focus: [p.x, p.y, fitView().k * (p.path ? 20 : 3)],
@@ -766,6 +768,7 @@
       + (d.system ? orrery(d.system, d.selected) : "")
       + flavorHTML(d)
       + (d.site ? `<a class="sitelink" style="--accent:${d.accent}" href="${esc(d.site.url)}" target="_blank" rel="noopener"><span><b>${esc(d.site.label)}</b><small>${esc(d.site.note || "Opens in a new tab")}</small></span><span class="arrow">↗</span></a>` : "")
+      + (d.source && d.lore ? `<div class="source" style="--accent:${d.accent}"><span>Source</span>${esc(d.source)}</div>` : "")
       + paras(d.lore)
       + (d.sections || []).map(sec => `<h4>${esc(sec.title)}</h4>${paras(sec.text)}`).join("")
       + metaHTML(d.meta)
