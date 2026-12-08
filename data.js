@@ -523,10 +523,79 @@ window.GALAXY = {
       ],
     },
     {
-      // a world with no known system yet; western side of FAS territory (position is approximate)
+      // western side of FAS territory, at the end of the Cantarthian Pass (position set with the user)
       id: "cantor-sys", name: "Cantor", x: 1230, y: 838, faction: "fas",
+      desc: "A young near-white star with a single world, Cantor, and its four moons.",
       bodies: [
-        { id: "cantor", name: "Cantor", type: "planet", desc: "A Federation world on the western side of FAS territory, at the far end of the Cantarthian Pass." },
+        { id: "cantor-star", name: "Unnamed young star", type: "sun", color: "#f2f6ff" },
+        {
+          id: "cantor", name: "Cantor", type: "terrestrial", color: "#d98fb0",
+          desc: "A guarded Federation forge-world of twenty continents and a pink ocean, home of the treeko.",
+          details: {
+            "Type": "Planet",
+            "Function": "Weapon manufacturing; Ship manufacturing; Cultivation of goods",
+            "Region": "Federation Territory",
+            "Sentient occupancy": "Treeko; Lothlirian; Aurren",
+            "Day": "30.90 hours",
+            "Year": "420 days",
+          },
+          lore: "Cantor, the lone planet of its system, is home to a diverse array of fauna and foliage, as well as the sentient treeko species. Here, a single day lasts 30.90 hours and a year lasts 420 days. Cantor is made up of twenty continents, most separated by a pink ocean. Four moons orbit the planet and the planet itself orbits a young near-white star.\n\nThere are seven primary facilities dedicated to providing resources to the Federation and its systems. Each of which is fitted with accommodations for active staff and dummy farms where cloned organisms are used as test subjects for the various experiments that take place there.\n\nDue to its importance, Cantor has a capital ship and a high concentration of Federation battleships within orbit, as well as instant support from the Wexis grand army due to its proximity to the Cantor system.",
+        },
+        { id: "cantor-moon-1", name: "Unnamed moon", type: "moon", orbits: "cantor", unnamed: true },
+        { id: "cantor-moon-2", name: "Unnamed moon", type: "moon", orbits: "cantor", unnamed: true },
+        { id: "cantor-moon-3", name: "Unnamed moon", type: "moon", orbits: "cantor", unnamed: true },
+        { id: "cantor-moon-4", name: "Unnamed moon", type: "moon", orbits: "cantor", unnamed: true },
+      ],
+    },
+    {
+      // system Velder (only Pannahine is known so far), on the outskirts of Nexton territory. Position is a placeholder: move it freely
+      id: "velder", name: "Velder System", x: 1233, y: 861, faction: "nexton",
+      bodies: [
+        {
+          id: "pannahine", name: "Pannahine", type: "terrestrial", color: "#5f9e5a",
+          desc: "A temperate world of millennium-old Epoch Oaks, prized for their wood but laced with too much argon for a colony.",
+          details: {
+            "Type": "Planet",
+            "Function": "Timber Harvesting; Research Facilities",
+            "Region": "Nexton Territory",
+            "Sentient occupancy": "Humans; Veldans",
+          },
+          lore: "Pannahine lies within the Velder System on the outskirts of Nexton Territory. It is known for its colossal, millennium-old trees called 'Epoch Oaks' that all support unique ecosystems. On paper, Pannahine seems perfect for colonization, with its temperate climate and resource rich landscapes, but it falls short due to its high levels of atmospheric Argon. While breathable to an extent, long-term exposure could pose serious health risks to humans, rendering it unsuitable for the development of a colony of ours.\n\nPannahine is a planet rich in timber, with wood from its gargantuan trees being highly sought after for various reasons. Epoch Oaks, home to unique rainforest-like ecosystems and several native settlements, take millennia to mature. These trees serve as the cradle of life on Pannahine. Each tree houses rainforest-like biomes within its branches and massive trunk, using a natural irrigation system that, conveniently, is replenished by the consistent rainfall. These trees shelter not only an array of fauna and flora but also support one to four native villages each. The epoch wood is exceptional in its color, texture, and durability. Qualities that make it a prized commodity within the Celta Galaxy. Its non-renewable nature, due to the trees' slow growth rate, only enhances its allure which has led to Nexton's protection of the planet, guarding the trees from pirates and other unsavory opportunists.\n\nThe world unfortunately has become ground zero for several battles in the past. Remnants of old Nexton vehicles, mechs, and other equipment, next to by-products of Onthrall occupancy. It's a stark reminder of a time when Nexton embraced technology like no other, utilizing hyper-effective android models. It wasn't until the great dying when Nexton introduced the AEGIS program, which aimed to put an end to the overuse of resource-heavy military equipment and androids.",
+        },
+      ],
+    },
+    {
+      // system Mossot (only Mossot is known so far), close to the core worlds. Position is a placeholder: move it freely
+      id: "mossot-sys", name: "Mossot System", x: 1251, y: 868, faction: "nexton",
+      bodies: [
+        {
+          id: "mossot", name: "Mossot", type: "oceanic", color: "#3fc1c9",
+          desc: "Nexton's tropical paradise near the core worlds: a resort and home for the wealthy, and a testing ground for marine tech.",
+          details: {
+            "Type": "Planet",
+            "Function": "Recreational; Residential; Marine Research",
+            "Region": "Nexton Territory",
+            "Sentient occupancy": "Humans",
+          },
+          lore: "Mossot has risen to prominence for its tropical climate, scenic geography and proximity to the core worlds of Nexton. These three factors have culminated in Mossot growing to become one of the most desirable planets for habitation and vacationing within the collective consciousness of Nexton's citizens. Marketing by countless corporations has played a significant role in developing the planet's reputation towards this end.\n\nWhile many middle class Patrian citizens vacation to the planet on a yearly basis, an increasing number of individuals from the upper echelons of Patrian society live on Mossot permanently due to its pristine waters, flora, and fauna. This is due to the exceptionally high cost of living on the planet, as all daily necessities must be imported and waste likewise exported - as a result of the restrictive environmental protections. Additionally, the planet is Nexton's foremost testing ground for various experimental marine technologies, many of which are related to the corporation's military endeavors.",
+        },
+      ],
+    },
+    {
+      // Wild Space on the Onthrall border, west of Nexton and FAS. Position is a placeholder: move it freely
+      id: "site-5c", name: "Catastrophe Site 5C", x: 1219, y: 852,
+      bodies: [
+        {
+          id: "eidris", name: "Eidris", type: "terrestrial", color: "#8e6b4f",
+          desc: "A razed, abandoned world on the Onthrall border, where Nexton, the Onthralls and the demon Eiz'kral fought over its tunnels.",
+          details: {
+            "Type": "Planet",
+            "Function": "Former Military Objective",
+            "Region": "Wild Space; Onthrall Territory Border",
+            "Sentient occupancy": "Eidran",
+          },
+          lore: "Eidris in its natural state was an open planet predominantly covered in grasslands, savannahs and shrubs with an intricate network of tunnels beneath the planet's surface. The native species, Eidrans, would make use of these tunnels to create sprawling subterranean cities which allowed them to avoid the intense heat and dangerous predators that lived on the surface. The deposits that covered these tunnels, while worthless to the somewhat primitive Eidrans, proved valuable to Nexton upon discovery due to their malleable form and high conductivity, which would prove useful in manufacturing of electronics. Eidrans themselves were quite tribalistic in nature and extremely religious, though they lived largely in fear, blaming all the misfortunes of their dangerous planet on a malicious entity they called \"Eiz'kral\". Sure enough the collective belief manifested this entity, which has prevented the civilisation from making any major advancements.\n\nUnfortunately, not long after Nexton made initial contact the Onthrall arrived to claim the planet for their own. The conflict was vicious and between Nexton's orbital bombardments and the Onthrall's terraforming attempts quickly razed the exterior of the planet.\n\nA-Class AEGIS were deployed to attempt to stabilise the subterranean segments in a ground war once the Onthrall began to focus on breaching the cities beneath, and the battle became threefold when Eiz'kral was disturbed by the seismic activity the conflict generated, possessing an Eidran as his avatar and using it to emerge and attack both sides. The demon claimed myriad lives on both fronts, including a couple of A-Class AEGIS before it was bested by AEGIS operator Ryker Black.\n\nThe fallout from the battle was immense, with both parties abandoning the now useless planet, although Nexton salvaged what resources they could from Eidris' husk before departing. Many of the surviving and compliant Eidrans were evacuated and temporarily given refuge on a colonised moon where they might attempt to recover, with much of the able-bodied pledging allegiance to Nexton in some fashion when offered the prospect of revenge.\n\nDamaged beyond repair, Eidris' condition now seems terminal, and the future for its remaining abandoned people, who have since descended into total anarchy, extremely bleak.",
+        },
       ],
     },
   ],

@@ -418,13 +418,13 @@
     const f = fac(sys.faction), fc = f ? f.color : UNCLAIMED;
     const starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
     let s = `<svg class="orrery" viewBox="-150 -150 300 300" role="img" aria-label="${esc(sys.name)} orbits">`;
-    planets.forEach((b, i) => { s += `<circle class="orbit" r="${minR + i * step}"/>`; });
+    planets.forEach((b, i) => { s += `<circle class="orbit" r="${n === 1 && moonsOf(b).length ? 88 : minR + i * step}"/>`; });
     if (!sys.star) s += `<circle class="glow" r="22" fill="${starColor}"/><circle class="core" r="10" fill="${starColor}"/>`;
     if (sys.star) s += `<g class="obody sun${sys.star.id === selId ? " sel" : ""}" data-kind="body" data-id="${sys.star.id}">`
       + `<circle class="glow" r="22" fill="${starColor}"/><circle class="core" r="10" fill="${starColor}"/><circle r="14" fill="transparent"/>`
       + `<text class="olabel" y="26">${esc(sys.star.name)}</text></g>`;
     planets.forEach((b, i) => {
-      const R = minR + i * step, period = 14 * Math.pow(R / minR, 1.5), start = hashAngle(b.id) / (Math.PI * 2);
+      const R = n === 1 && moonsOf(b).length ? 88 : minR + i * step, period = 14 * Math.pow(R / minR, 1.5), start = hashAngle(b.id) / (Math.PI * 2);
       const r = Math.min(((BT[b.type] || {}).r || 4) * 1.1, 8), col = bodyColor(b);
       const anim = `animation-duration:${period.toFixed(1)}s;animation-delay:-${(start * period).toFixed(1)}s`;
       s += `<g class="spin" style="${anim}"><g transform="translate(${R},0)"><g class="spin rev" style="${anim}">`
@@ -440,7 +440,7 @@
             return `<circle class="orbit" r="${mR}"/><g class="spin" style="${ma}"><g transform="translate(${mR},0)"><g class="spin rev" style="${ma}">`
               + `<g class="obody${m.id === selId ? " sel" : ""}" data-kind="body" data-id="${m.id}">`
               + `<circle class="glow" r="4" fill="${mc}"/><circle class="core" r="2.2" fill="${mc}"/><circle r="7" fill="transparent"/>`
-              + `<text class="olabel" y="11">${esc(m.name)}</text></g></g></g></g>`;
+              + (m.unnamed ? "" : `<text class="olabel" y="11">${esc(m.name)}</text>`) + `</g></g></g></g>`;
           }).join("")
         + `</g></g></g>`;
     });
@@ -448,10 +448,12 @@
   }
 
   /* ---------------- system label mode: system name or primary world ---------------- */
+  // the star's name when the system is named after it ("Intima" for Intima System), else the system's name
+  const systemLabel = sys => sys.star && sys.name.startsWith(sys.star.name) ? sys.star.name : sys.name;
   let nameMode = localStorage.getItem("nameMode") || "system";
   function renderNames() {
     G.systems.forEach(sys => {
-      sys.labelNode.textContent = nameMode === "primary" && sys.primary ? sys.primary.name : (sys.star?.name || sys.name);
+      sys.labelNode.textContent = nameMode === "primary" && sys.primary ? sys.primary.name : systemLabel(sys);
     });
     document.querySelectorAll("#namemode button").forEach(b => b.classList.toggle("on", b.dataset.mode === nameMode));
   }
