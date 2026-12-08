@@ -831,6 +831,14 @@
   });
   results.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.dataset.i); });
   addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+
+  // deep links: index.html#body:artisans (or #system:intima, #faction:fas, ...) opens that item
+  function openFromHash() {
+    const m = /^#(\w+):(.+)$/.exec(location.hash); if (!m) return;
+    try { select(m[1], decodeURIComponent(m[2])); } catch { /* unknown item: ignore */ }
+  }
+  addEventListener("hashchange", openFromHash);
+  setTimeout(openFromHash, 400);
 })();
 </script>
 </body>
