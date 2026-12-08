@@ -391,7 +391,9 @@
   /* ---------------- star-system view (shown in the panel) ---------------- */
   // Orbits turn slowly; outer planets take longer, roughly like real orbits. Hover pauses the motion.
   function orrery(sys, selId) {
-    const planets = sys.bodies.filter(b => b !== sys.star), n = planets.length;
+    // moons (`orbits: "<planet id>"`) circle their planet instead of the star
+    const planets = sys.bodies.filter(b => b !== sys.star && !b.orbits), n = planets.length;
+    const moonsOf = p => sys.bodies.filter(b => b.orbits === p.id);
     const minR = 34, maxR = 132, step = n > 1 ? (maxR - minR) / (n - 1) : 0;
     const f = fac(sys.faction), fc = f ? f.color : UNCLAIMED;
     const starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
@@ -411,7 +413,16 @@
         + (b.type === "gasgiant" ? `<ellipse class="pring" rx="${r * 1.75}" ry="${r * 0.5}" stroke="${col}" transform="rotate(-22)"/>` : "")
         + (b.capital ? `<circle class="ring" r="${r + 3.5}" stroke="${fc}"/>` : "")
         + `<circle r="${Math.max(r + 3, 9)}" fill="transparent"/>`
-        + `<text class="olabel" y="${r + 12}">${esc(b.name)}</text></g></g></g></g>`;
+        + `<text class="olabel" y="${r + 12}">${esc(b.name)}</text></g>`
+        + moonsOf(b).map((m, j) => {
+            const mR = r * 2.2 + 9 + j * 8, mp = 5 + j * 2.5, ms = hashAngle(m.id) / (Math.PI * 2), mc = bodyColor(m);
+            const ma = `animation-duration:${mp}s;animation-delay:-${(ms * mp).toFixed(1)}s`;
+            return `<circle class="orbit" r="${mR}"/><g class="spin" style="${ma}"><g transform="translate(${mR},0)"><g class="spin rev" style="${ma}">`
+              + `<g class="obody${m.id === selId ? " sel" : ""}" data-kind="body" data-id="${m.id}">`
+              + `<circle class="glow" r="4" fill="${mc}"/><circle class="core" r="2.2" fill="${mc}"/><circle r="7" fill="transparent"/>`
+              + `<text class="olabel" y="11">${esc(m.name)}</text></g></g></g></g>`;
+          }).join("")
+        + `</g></g></g>`;
     });
     return s + `</svg><div class="orrery-hint">Hover to pause · click a world for details</div>`;
   }
@@ -605,7 +616,7 @@
       return {
         accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore,
         kicker: `${esc(typeLabel(b))}${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
-        meta: [b.aka?.length && ["Also called", b.aka.join(", ")], ["System", s.name], ...Object.entries(b.details || {})],
+        meta: [b.aka?.length && ["Also called", b.aka.join(", ")], ["System", s.name], b.orbits && bodyById[b.orbits] && ["Orbits", bodyById[b.orbits].name], ...Object.entries(b.details || {})],
         lists: [["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
                 [s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
         system: s, selected: b.id,

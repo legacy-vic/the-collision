@@ -24,6 +24,7 @@
                  way with `notable: true` / `notable: false`.
    A system with only one notable world is fine: list its star (if named)
    and that world; it shows as a single dot, labelled by either name.
+   On a body: `orbits: "<planet id>"` makes it a moon circling that planet.
    • lanes     — hyperlanes between two system ids.
    • phenomena — nebulae, storms, rifts: soft hoverable regions.
 
@@ -222,7 +223,7 @@ window.GALAXY = {
             "It's said that there's secrets buried within the depths of Patria, secrets that betray the origins of the ancient planet, though aside from the absolute top of Nexton's hierarchy, nobody is any the wiser of this.",
         },
         {
-          id: "nerum", name: "Nerum", type: "moon", color: "#bcd6e6",
+          id: "nerum", name: "Nerum", type: "moon", orbits: "ultima", color: "#bcd6e6",
           desc: "A small ice moon of deep mines and heated, crater-sunk cities, where rare crystals form ever deeper toward the core.",
           details: {
             "Type": "Moon",
