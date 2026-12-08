@@ -677,6 +677,7 @@
         lists: [["Species", Object.values(spById).filter(sp => sp.worlds.includes(b)).map(sp => item("species", sp, sp.name, f ? f.color : bodyColor(b), sp.classification))],
                 ["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
                 [s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
+        sections: b.sections,
         system: s.lone ? null : s, selected: b.id, site: b.site,
         focus: [s.x, s.y, fitView().k * 12],
       };
@@ -784,7 +785,7 @@
       + (d.site ? `<a class="sitelink" style="--accent:${d.accent}" href="${esc(d.site.url)}" target="_blank" rel="noopener"><span><b>${esc(d.site.label)}</b><small>${esc(d.site.note || "Opens in a new tab")}</small></span><span class="arrow">↗</span></a>` : "")
       + (d.source && (d.lore || d.sections?.length) ? `<div class="source" style="--accent:${d.accent}"><span>Source</span>${esc(d.source)}</div>` : "")
       + paras(d.lore)
-      + (d.sections || []).map(sec => `<h4>${esc(sec.title)}</h4>${paras(sec.text)}`).join("")
+      + (d.sections || []).map(sec => `<h4>${esc(sec.title)}</h4>${sec.source ? `<div class="source" style="--accent:${d.accent}"><span>Source</span>${esc(sec.source)}</div>` : ""}${paras(sec.text)}`).join("")
       + metaHTML(d.meta)
       + (d.lists || []).filter(([, items]) => items.length).map(([h, items]) => `<h4>${esc(h)}</h4><ul>${items.map(it =>
           `<li><a data-go="${it.kind}:${it.id}"><span class="sw" style="color:${it.color};background:${it.color}"></span>${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}</a></li>`).join("")}</ul>`).join("");
