@@ -584,8 +584,8 @@ window.GALAXY = {
       ],
     },
     {
-      // Wild Space on the Onthrall border, west of Nexton and FAS. Position is a placeholder: move it freely
-      id: "site-5c", name: "Catastrophe Site 5C", x: 1219, y: 852,
+      // Wild Space on the Onthrall border, right on Nexton's western edge by Velder (placed by the user)
+      id: "site-5c", name: "Catastrophe Site 5C", x: 1230.0, y: 863.3,
       bodies: [
         {
           id: "eidris", name: "Eidris", type: "terrestrial", color: "#8e6b4f",
