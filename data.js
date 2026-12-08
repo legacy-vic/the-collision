@@ -480,8 +480,8 @@ window.GALAXY = {
       ],
     },
     {
-      // Wild Space. Position is a placeholder beyond the FAS border, opposite Nexton: move it freely
-      id: "site-3e", name: "Catastrophe Site 3E", x: 1262, y: 796,
+      // Wild Space, just outside the FAS border above Morgas (placed by the user)
+      id: "site-3e", name: "Catastrophe Site 3E", x: 1281, y: 805,
       desc: "A shattered system beyond the FAS border, opposite Nexton, centred on a cold ball of energy of unknown origin.",
       bodies: [
         { id: "site-3e-core", name: "Unknown energy mass", type: "sun", color: "#bfe8ff", notable: false },
