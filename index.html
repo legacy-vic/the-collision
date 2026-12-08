@@ -316,6 +316,9 @@
     l.A.lanes.push(l); l.B.lanes.push(l);
     l.ly = Math.round(Math.hypot(l.A.x - l.B.x, l.A.y - l.B.y) * (G.lightYearsPerUnit || 1));
   });
+  const orgById = {}, markById = {};
+  for (const [fid, f] of Object.entries(G.factions)) (f.institutions || []).forEach(o => { orgById[o.id] = o; o.faction = fid; });
+  G.systems.forEach(s => s.bodies.forEach(b => (b.landmarks || []).forEach(m => { markById[m.id] = m; m.body = b; })));
 
   /* ---------------- phenomena ---------------- */
   G.phenomena.forEach(p => {
@@ -574,13 +577,34 @@
         focus: boundsFocus([gx.border]),
       };
     }
+    if (kind === "org") {
+      const o = orgById[id], f = fac(o.faction), parent = orgById[o.parent], seat = bodyById[o.seat];
+      return {
+        accent: f.color, title: o.name, flavor: o.desc, lore: o.lore, kicker: `Institution <span>· ${esc(f.short || f.name)}</span>`,
+        meta: [o.aka?.length && ["Also known as", o.aka.join(", ")], parent && ["Part of", parent.name], seat && ["Seat", seat.name]],
+        lists: [["Divisions", Object.values(orgById).filter(x => x.parent === o.id).map(x => item("org", x, x.name, f.color, "Institution"))],
+                ["Places", Object.values(markById).filter(m => m.org === o.id).map(m => item("landmark", m, m.name, f.color, m.kind))],
+                ["Faction", [{ kind: "faction", id: o.faction, name: f.name, color: f.color }]]],
+        focus: seat && [seat.system.x, seat.system.y, fitView().k * 12],
+      };
+    }
+    if (kind === "landmark") {
+      const m = markById[id], b = m.body, f = fac(b.faction), o = orgById[m.org];
+      return {
+        accent: f ? f.color : bodyColor(b), title: m.name, flavor: m.desc, lore: m.lore, kicker: `${esc(m.kind || "Landmark")} <span>· ${esc(b.name)}</span>`,
+        meta: [m.aka?.length && ["Also known as", m.aka.join(", ")], ["Location", m.location || b.name], o && ["Institution", o.name]],
+        lists: [["Related", [item("body", b, b.name, bodyColor(b), typeLabel(b)), ...(o ? [item("org", o, o.name, f.color, "Institution")] : [])]]],
+        focus: [b.system.x, b.system.y, fitView().k * 12],
+      };
+    }
     if (kind === "body") {
       const b = bodyById[id], s = b.system, f = fac(b.faction);
       return {
         accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore,
         kicker: `${esc(typeLabel(b))}${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
         meta: [b.aka?.length && ["Also called", b.aka.join(", ")], ["System", s.name], ...Object.entries(b.details || {})],
-        lists: [[s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
+        lists: [["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
+                [s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
         system: s, selected: b.id,
         focus: [s.x, s.y, fitView().k * 12],
       };
@@ -613,7 +637,9 @@
       return {
         accent: f.color, title: f.name, flavor: f.desc || (f.pending ? "Lore coming soon." : ""), pending: !f.desc && f.pending, lore: f.lore, kicker: "Faction",
         meta: [capital && ["Capital", capital.name], ["Sectors", secs.length], ["Systems", syss.length]],
-        lists: [["Territory", secs.map(s => item("sector", s, s.name, f.color, s.systems.length + " systems"))],
+        sections: f.sections,
+        lists: [["Institutions", (f.institutions || []).filter(o => !o.parent).map(o => item("org", o, o.name, f.color, o.aka?.[0]))],
+                ["Territory", secs.map(s => item("sector", s, s.name, f.color, s.systems.length + " systems"))],
                 ["Systems", syss.map(s => item("system", s, s.name, f.color, s.sector?.name))]],
         focus: f.polys && boundsFocus(f.polys),
       };
@@ -679,7 +705,9 @@
     $("panel-body").innerHTML =
       `<div class="kicker" style="color:${d.accent}">${d.kicker}</div><div class="t-title">${esc(d.title)}</div>`
       + (d.system ? orrery(d.system, d.selected) : "")
-      + flavorHTML(d) + paras(d.lore) + metaHTML(d.meta)
+      + flavorHTML(d) + paras(d.lore)
+      + (d.sections || []).map(sec => `<h4>${esc(sec.title)}</h4>${paras(sec.text)}`).join("")
+      + metaHTML(d.meta)
       + (d.lists || []).filter(([, items]) => items.length).map(([h, items]) => `<h4>${esc(h)}</h4><ul>${items.map(it =>
           `<li><a data-go="${it.kind}:${it.id}"><span class="sw" style="color:${it.color};background:${it.color}"></span>${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}</a></li>`).join("")}</ul>`).join("");
     panel.classList.add("open");
@@ -731,8 +759,10 @@
     ...G.systems.flatMap(s => s.bodies.map(b => ({ ...item("body", b, b.name, bodyColor(b), typeLabel(b) + " · " + s.name), aka: b.aka || [] }))),
     ...G.systems.map(s => item("system", s, s.name, facColor(s.faction), "Star System")),
     ...G.sectors.map(s => item("sector", s, s.name, facColor(s.faction), "Sector" + (fac(s.faction) ? " · " + (fac(s.faction).short || fac(s.faction).name) : ""))),
+    ...Object.values(orgById).map(o => ({ ...item("org", o, o.name, facColor(o.faction), "Institution · " + (fac(o.faction).short || fac(o.faction).name)), aka: o.aka || [] })),
+    ...Object.values(markById).map(m => ({ ...item("landmark", m, m.name, facColor(m.body.faction), (m.kind || "Landmark") + " · " + m.body.name), aka: m.aka || [] })),
     ...(G.galaxy ? [{ kind: "galaxy", id: "galaxy", name: G.galaxy.name, note: "Galaxy", color: "#f3f5fb" }] : []),
-    ...Object.entries(G.factions).map(([id, f]) => ({ kind: "faction", id, name: f.name, note: "Faction", color: f.color })),
+    ...Object.entries(G.factions).map(([id, f]) => ({ kind: "faction", id, name: f.name, note: "Faction", color: f.color, aka: f.aka || [] })),
     ...G.phenomena.map(p => item("phen", p, p.name, p.color, p.kind)),
     ...[...new Set(G.lanes.filter(l => l.route && l.id).map(l => l.route))].map(r => { const l = G.lanes.find(x => x.route === r); return item("lane", l, r, G.laneTypes[l.type].color, "Route"); }),
   ];

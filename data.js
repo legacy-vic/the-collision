@@ -87,7 +87,52 @@ window.GALAXY = {
         "Nexton maintains diplomatic relationships with other large factions and nations within The Collision. While publicly promoting diplomacy and peaceful resolutions, Nexton is willing to take any means necessary to achieve its goals, even at the cost of lives, in situations outside of the public eye. Nexton's reputation as a corporate powerhouse and its daunting military force keep rival powers at bay.",
     },
     fas: {
-      name: "Federation of Allied Systems", short: "FAS", color: "#e8b04b", pending: true,
+      name: "Federation of Allied Systems", short: "FAS", color: "#e8b04b", aka: ["FAS"],
+      desc: "The largest known political entity in the Collision: an ancient federation ruled, in practice, by its five founding states.",
+      lore: "An intergalactic supranational federation of system and planet states, otherwise known as the FAS, that exists as the largest known political entity in the Collision by far, in addition to being among the oldest. It has demonstrated a commitment to diplomacy and statesmanship in its admittance of new members to the union, but does not shy away from resolving threats from within or outside of its borders militarily if pressed. The Federation is structured around two political bodies bearing primacy above all else: the Federal Security Commission (FSC), otherwise known as the Pentarchy, and the Federal Senate.\n\nDue to the centralization of political, industrial, and military power within the members of the Pentarchy (the founding five member states), the Federation can be considered oligarchic in nature as newer and less developed member states are governed by the whims of these privileged few. This exploitation is deeply entrenched within the fabric of the Federation, through both economic and political means, and continues to deprive the disenfranchised members of the FAS of their natural wealth. Raw resources and job-seekers alike flow inwards towards the Pentarchy, and manufactured goods alone return at far greater cost in a perpetual cycle.\n\nIn spite of the liberties and democracy they espouse, the Pentarchy is nevertheless subject to intense political and corporate corruption. Furthermore, they liberally admit autocratic and oppressive regimes into the fold so long as they possess natural resources. But, be that as it may, they continue to uphold the democratic process in the election of their local leaders, and the representatives they send to the Federal Senate.\n\nDespite these flaws, the Federation perseveres, for its peerless size buffers it from most threats.",
+      // extra titled sections shown after the lore in the faction panel
+      sections: [
+        { title: "Member States", text: "All nations within the Federation are considered member states of equal status. In practice, however, the five founding members serve as an effective upper class within the institution, and are therefore known collectively as the Pentarchy.\n\nDespite the almost autocratic powers the Pentarchs exercise across the Federation through the Federal Security Commission, they are remarkably egalitarian on a domestic level. In that regard, they champion democratic principles such as the election of political figures, from local leaders to their representatives on the Federal Senate. However, their power extends equally from their economic might. From their enormous economies, centered around services and advanced manufacturing, they enjoy significant budgetary surpluses which translates to vast influence across the Federation. The Pentarchs cooperate widely with one another, promoting social cohesion and reducing interstellar crime between them.\n\nThe other member states, meanwhile, possess only a limited voice in the Federal Senate. They traditionally employ more regressive forms of government such as absolute monarchies and dictatorships; the senators that represent them in the Federal Senate are usually handpicked loyalists from their respective planets. These backwater states typically revolve around agriculture and resource-extraction, with insignificant monetary and political resources at their disposal to invest domestically or influence abroad. There is usually little integration with one another to speak of, facilitating interstellar crime." },
+      ],
+      // institutions get their own panel; `parent` nests one under another, `seat` names a body id
+      institutions: [
+        {
+          id: "fsc",
+          name: "Federal Security Commission",
+          aka: ["FSC", "Pentarchy"],
+          desc: "The five founding states of the Federation, wielding near-unchecked power in the name of security.",
+          lore: "A political body and military force consisting of the founding member states of the Federation, colloquially known as the Pentarchy. It wields unchecked legislative power across the FAS, due to its capacity to veto and pass any laws on the basis of security. It typically operates beyond this parameter, however, and weighs in on most matters concerning the FAS—typically at the expense of other FAS member states. It commands the greatest military power in Federation space, organized under an executor of their choosing, due to the collective wealth of its members facilitating robust investment in their combative capabilities.",
+        },
+        {
+          id: "fdf",
+          name: "Federal Defense Force",
+          aka: ["FSC Military Branch"],
+          parent: "fsc",
+          desc: "The Federation's armed forces: vast, yet far too small for the territory they must guard.",
+          lore: "The armed forces at the forefront of the Federation's security and defense. Commanded by a executor who reports directly to the FSC, it is principally responsible for maintaining order across key territories of the FAS, such as the Pentarchy, and strategic locations of interest. It is a vast force, but still far too small relative to the size of the Federation, leaving large swathes of territory vulnerable to lawlessness, particularly on the border.\n\nFormerly known as the FSC Military Branch.",
+        },
+        {
+          id: "senate",
+          name: "Federal Senate",
+          seat: "pem-prime",
+          desc: "One senator from every member state: long on ideals, short on passed bills.",
+          lore: "A law-making body consisting of one senator from every member state, headquartered on Pem Prime. These officials can be handpicked by local government or elected by their citizens. It aims to standardize policy across the FAS and empower member states to voice their concerns. Despite the ideals it champions, the Senate is largely ineffective: it seldom passes any bills and the few that do are typically blocked by the Security Commission. Despite these shortcomings, all member states value its existence, even the Pentarchy (if only for the impression of legitimacy).",
+        },
+        {
+          id: "fara",
+          name: "Federal Advanced Research Agency",
+          aka: ["FARA"],
+          desc: "Once devoted to civil advancement, now the Pentarchy's covert engine of unchecked projects.",
+          lore: "Formerly an agency devoted to civil advancement across the Federation, it was co-opted by the Pentarchy to covertly develop and implement new technologies to aid the Federation's security interests. With little to no oversight and unfettered jurisdiction across the Federation, the agency has grown exponentially in scale. It is involved in countless projects across FAS territory—many of which have become increasingly problematic. These projects vary from bio-mechanical monstrosities to engineering feats encompassing entire planets.",
+        },
+        {
+          id: "fpa",
+          name: "Federal Prison Authority",
+          aka: ["FPA"],
+          desc: "The federal agency behind Morgas, the penal world, run in practice by private corporations.",
+          lore: "The Federal Prison Authority (FPA) is an agency established by the Federal Senate to oversee the administration and operation of Morgas as the Federation's designated penal world. Its jurisdiction is limited to signatories of the corresponding federal legislation, which permits participating member states to transfer convicted individuals to its facilities. Participation is voluntary and primarily employed by less developed member states lacking the resources or infrastructure to maintain extensive domestic prison systems.\n\nAlthough ostensibly a federal institution, the FPA is predominantly administered by a consortium of private corporations. These companies operate the vast majority of Morgas's penal facilities and exercise considerable influence over agency policy, making the FPA little more than a public-facing framework for what is effectively an entirely privatized industry.\n\nThe Pentarchy themselves remain outside its jurisdiction, maintaining their own correctional facilities on their respective worlds, regulated by stringent legislature. Nevertheless, their corporations are among the principal beneficiaries of the agency and its operations, enjoying both preferential access to federal contracts and remarkably generous terms as part of them.\n\nSome attempts have been made to overhaul the FPA and rectify its corruption, however, intensive corporate lobbying has largely thwarted these efforts. But the popularity of a distant planet where prisoners are sent to rot cannot be understated.",
+        }
+      ],
       labelOffset: [0, -24],  // name sits this many screen pixels above the territory's centre
       // traced from your territory sketch (orange outline)
       territory: [
@@ -174,6 +219,36 @@ window.GALAXY = {
             "Region": "Federation Territory; Core World Sector",
             "Sentient occupancy": "Melting Pot",
           },
+          // notable places on or around this world; `org` links an institution
+          landmarks: [
+            {
+              id: "senate-centre",
+              name: "Federal Senate Centre",
+              kind: "Megastructure",
+              org: "senate",
+              location: "Pem Prime (surface)",
+              desc: "A tower piercing the sky, crowned by the chamber hall where the Senate casts its votes.",
+              lore: "The greatest megastructure on Pem Prime's surface, it is a massive tower piercing the sky, and at its zenith, stands the chamber hall. This great atrium extends into the tower below and is responsible for hosting the many functions of the Federal Senate, but most importantly, its votes. A manicured garden and plaza extends around the tower's top, with ample landing pads for authorized senators to dock at. The structure is connected with the planet-wide monorail network, and principally, to the many political official accommodations situated in proximity, facilitating the daily commute. Its lower levels host senate offices, meeting rooms, additional accommodation, and stations for other government affiliated staff.",
+            },
+            {
+              id: "pem-space-port",
+              name: "Pem Space Port",
+              kind: "Space Port",
+              location: "Pem Prime (ocean)",
+              desc: "The capital's gateway, its hangars sunk beneath the ocean and entered through the waterfalls.",
+              lore: "A megastructure located within Pem Prime's ocean that serves as the gateway for the capital. Tearing the surface of the water asunder, its vast hangars extend vertically and horizontally underneath the ocean, accessed through openings in the waterfalls. All non-governmental or otherwise authorized traffic must land within these confines and traverse the planet through public transport, such as sanctioned carrier craft and the planetary monorail system.",
+            },
+            {
+              id: "fsc-hq",
+              name: "Federal Security Commission Headquarters",
+              aka: ["FSC HQ"],
+              kind: "Orbital Station",
+              org: "fsc",
+              location: "Orbit of Pem Prime",
+              desc: "Where the Pentarchy's heads of government meet, in orbit above the capital. Heavily guarded.",
+              lore: "Situated in orbit of Pem Prime, it is the stage for the commission's upper brass, specifically, the heads of government for each member of the Pentarchy, to meet and discuss various concerns regarding the Federation. Even among the core worlds and Pem Prime itself, it is considered heavily guarded.",
+            }
+          ],
           lore:
             "Pem Prime was a ring-world situated in the same star system as Loth, homeworld of the Lothlirians. Despite this, the planet was omitted from their burgeoning colonization program, on account of its inhospitable conditions. However, after the formation of the Federation a century later, the ring-world saw renewed interest, principally as a candidate for the federal capital. After its selection as a neutral seat of government for the Federation, the Lothlirians terraformed the surface into pristine grasslands, forests, and ocean.\n\n" +
             "Their terraforming continued until the planet was covered with manicured gardens and great towers that filled the horizon. These megatowers interconnect via elevated paths and monorails, creating a vast network in the sky that connects all structures on the planet. Vast stretches of land remains undeveloped underfoot however, preserving much of the planet's greenery. According to its architects, Pem Prime reflects the nature of the Federation of Allied Systems, lifting up burgeoning civilizations without trampling on their cultural beauty.\n\n" +
