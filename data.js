@@ -376,7 +376,7 @@ window.GALAXY = {
         },
         {
           id: "reima", name: "Reima", type: "terrestrial",
-          desc: "Kurmaria's neighbour, where smaller neek villages line the freshwater rivers and lakes.",
+          desc: "Kurmaria's far more docile neighbour, and the reason the neek are the only sentient species Nexton has integrated at scale.",
           details: { "Sentient occupancy": "Neek" },
         },
         { id: "tohhma", name: "Tohhma", type: "protoplanet" },
