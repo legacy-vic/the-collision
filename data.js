@@ -75,7 +75,7 @@ window.GALAXY = {
     nexton: {
       name: "Nexton",
       color: "#4f9dff",
-      labelOffset: [-50, 6],  // name sits this many screen pixels left of the territory's centre
+      labelOffset: [0, -24],  // name sits this many screen pixels above the territory's centre (Mossot is at the centre)
       // traced from your territory sketch (blue outline)
       territory: [
         [1229,860], [1228,858], [1229,856], [1231,854], [1233,852], [1235,851], [1238,851],
@@ -567,8 +567,8 @@ window.GALAXY = {
       ],
     },
     {
-      // system Mossot (only Mossot is known so far), close to the core worlds. Position is a placeholder: move it freely
-      id: "mossot-sys", name: "Mossot System", x: 1251, y: 868, faction: "nexton",
+      // system Mossot (only Mossot is known so far), at the centre of Nexton territory (placed by the user)
+      id: "mossot-sys", name: "Mossot System", x: 1244, y: 866, faction: "nexton",
       bodies: [
         {
           id: "mossot", name: "Mossot", type: "oceanic", color: "#3fc1c9",
