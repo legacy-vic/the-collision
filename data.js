@@ -1,169 +1,100 @@
 /* ================================================================
-   GALAXY DATA — edit this file to make the map your own.
+   COLLISION COURSE — GALAXY DATA
+   Edit this file to add to the map.
    ----------------------------------------------------------------
    The map is a 2000 x 2000 grid. (1000, 1000) is the galactic core.
-   Everything within `radius` of the core is inside the galaxy disc.
 
-   • factions   — who owns what. Colors tint their sectors & worlds.
-   • sectors    — you only place a "seed" point; borders are drawn
-                  automatically (each spot belongs to the nearest seed).
-                  Add labelAt: [x, y] to place a sector's name by hand.
-   • systems    — planets, stations, anomalies. Their sector is worked
-                  out automatically from their position.
-   • lanes      — connections between two system ids.
-   • phenomena  — nebulae, storms, rifts: soft hoverable regions.
+   • factions  — `desc` is the short line shown in the hover toast,
+                 `lore` is the full text shown when you click.
+                 Separate paragraphs with a blank line (\n\n).
+   • sectors   — a named territory. Place its `seed` (center) and
+                 `reach` (how far it spreads). Neighbouring sectors
+                 split the space between them automatically.
+   • systems   — star systems: a point on the map. Zoom in close and
+                 a system opens into its orbits. `bodies` are listed
+                 in order from the star outward.
+   • lanes     — hyperlanes between two system ids.
+   • phenomena — nebulae, storms, rifts: soft hoverable regions.
 
-   Every "desc" is the flavor text shown in the hover toast.
-   An optional "lore" is the longer text shown when you click.
+   On any item: `desc` = toast flavor text, `lore` = click-panel text.
+   On a body: `details` = labelled facts shown in a small table.
    ================================================================ */
 
 window.GALAXY = {
-  name: "The Veyl Expanse",
-  subtitle: "Charted Space · Year 3112 of the Concord Reckoning",
+  name: "The Celta Galaxy",
+  subtitle: "Collision Course",
   size: 2000,
   radius: 920,
-  lightYearsPerUnit: 6, // used to show lane lengths
+  lightYearsPerUnit: 6,
 
   factions: {
-    concord: {
-      name: "Concord of Ashen Thrones",
-      color: "#e8b04b",
-      motto: "“What is lit, we keep.”",
-      desc: "An empire of fire-sworn dynasties ruling from the bright core, bound by oaths older than their stars.",
+    nexton: {
+      name: "Nexton",
+      color: "#4f9dff",
+      desc: "A corporate nation risen to dominance in the Celta galaxy, driven by an endless quest for power and profit.",
+      lore:
+        "A formidable intergalactic nation that has risen to prominence within the Celta galaxy. With its uniquely corporate structure and seemingly endless quest for power and profit, Nexton has become a dominant force, wielding significant influence over its territories and beyond.\n\n" +
+        "At the heart of Nexton lies the core worlds, Patria, Nerum, and Mirfair. All of which have been stripped of a majority of their resources due to the rapid expansion and proliferation of the cities governed by the strict corporatocracy; a fate that seems to be inevitable for any planet absorbed into the nation. Nexton operates as a powerful conglomerate, with a hierarchy of executives, board members, and divisions overseeing various sectors.\n\n" +
+        "Nexton's economy is dominant within the Celta galaxy. Its industrial and manufacturing branches produce a vast array of goods, ranging from advanced weaponry and vehicles to consumer-focused products such as electronics, body modifications, and luxury items. The company's constant expansion leads to the construction of factories and plantations wherever needed, further fueling its economic growth.\n\n" +
+        "Nexton maintains diplomatic relationships with other large factions and nations within The Collision. While publicly promoting diplomacy and peaceful resolutions, Nexton is willing to take any means necessary to achieve its goals, even at the cost of lives, in situations outside of the public eye. Nexton's reputation as a corporate powerhouse and its daunting military force keep rival powers at bay.",
     },
-    halcyon: {
-      name: "Halcyon Free Worlds",
-      color: "#4fd1c5",
-      motto: "“No crown past the tide.”",
-      desc: "A loose league of ocean worlds and merchant councils that broke from the Concord two centuries ago and never looked back.",
-    },
-    orrin: {
-      name: "Orrin Syndicate",
-      color: "#e0566b",
-      motto: "“Everything has a price. Ask twice.”",
-      desc: "Part cartel, part government. The Syndicate taxes every ship that passes through the southern drift, and most pay gladly.",
-    },
-    myrr: {
-      name: "Myrr Collective",
-      color: "#a77bf3",
-      motto: "“We are listening.”",
-      desc: "A chorus-mind of linked colonies in the northern spindle. Nobody is sure whether it negotiates or simply predicts.",
-    },
-    none: {
-      name: "Unclaimed Space",
-      color: "#8a93a6",
-      motto: "“Here be nothing. Probably.”",
-      desc: "Frontier, wreckage and silence. Maps here are guesses, and the guesses get people killed.",
-    },
+    fas:       { name: "Federation of Allied Systems", color: "#e8b04b", pending: true },
+    automaton: { name: "Automaton Empire",             color: "#e0566b", pending: true },
+    fpc:       { name: "Free Planet Collective",       color: "#5fd38d", pending: true },
+    onthrall:  { name: "Onthrall Hive",                color: "#a77bf3", pending: true },
   },
 
-  systemTypes: {
-    capital: { label: "Capital World" },
-    world:   { label: "Inhabited World" },
-    station: { label: "Orbital Station" },
-    outpost: { label: "Outpost" },
-    anomaly: { label: "Anomaly" },
-    ruin:    { label: "Dead World" },
+  bodyTypes: {
+    sun:         { label: "Star",               color: "#ffd27a", r: 8 },
+    protoplanet: { label: "Proto Planet",       color: "#a88b6e", r: 3 },
+    terrestrial: { label: "Terrestrial Planet", color: "#7fb8e8", r: 4.5 },
+    gasgiant:    { label: "Gas Giant",          color: "#d9a066", r: 7 },
   },
 
   laneTypes: {
-    major:     { label: "Major Hyperlane",  color: "#f2e6c9", width: 2.4, dash: "",      flavor: "A deep, stable corridor. Convoys run it on schedule." },
-    minor:     { label: "Minor Hyperlane",  color: "#9fb3d1", width: 1.3, dash: "",      flavor: "Narrow and seasonal. Navigators charge extra." },
-    contested: { label: "Contested Lane",   color: "#ff7a59", width: 1.8, dash: "10 6",  flavor: "Two flags claim this lane. Expect warships at both ends." },
-    smuggler:  { label: "Smuggler's Route", color: "#c58bff", width: 1.2, dash: "2 6",   flavor: "Not on any official chart. You didn't hear about it from us." },
+    major:     { label: "Major Hyperlane",  color: "#f2e6c9", width: 2.4, dash: "" },
+    minor:     { label: "Minor Hyperlane",  color: "#9fb3d1", width: 1.3, dash: "" },
+    contested: { label: "Contested Lane",   color: "#ff7a59", width: 1.8, dash: "10 6" },
+    smuggler:  { label: "Smuggler's Route", color: "#c58bff", width: 1.2, dash: "2 6" },
   },
 
   sectors: [
-    { id: "aurelian",  name: "Aurelian Core",  seed: [1000, 1000], faction: "concord", desc: "The blazing heart of the Concord. Its sky is never dark." },
-    { id: "cinder",    name: "Cinder March",   seed: [1450, 700],  faction: "concord", desc: "Forge worlds and furnace-moons. The Concord's war machine is built here." },
-    { id: "spindle",   name: "Hollow Spindle", seed: [1000, 350],  faction: "myrr",    desc: "A thin arm of stars where the Myrr chorus hums on every frequency." },
-    { id: "vesper",    name: "Vesper Reach",   seed: [600, 650],   faction: "halcyon", desc: "Birthplace of the Halcyon revolt. Blue worlds, loud parliaments." },
-    { id: "tidewater", name: "Tidewater Belt", seed: [450, 1150],  faction: "halcyon", desc: "Archipelago systems strung along an old comet belt." },
-    { id: "gallows",   name: "Gallows Drift",  seed: [1000, 1550], faction: "orrin",   desc: "Syndicate heartland. Every dock has a tollbooth and every tollbooth has a gun." },
-    { id: "lantern",   name: "Lantern Verge",  seed: [1550, 1300], faction: "orrin",   desc: "Neon frontier where Syndicate money meets Concord borders." },
-    { id: "pale",      name: "The Pale",       seed: [1520, 1620], faction: "none",    desc: "Dim, cold, and strangely quiet. Ships report clocks running slow." },
-    { id: "thornwake", name: "Thornwake",      seed: [450, 1600],  faction: "none",    desc: "Battlefield of a war nobody remembers starting. The wrecks are still warm." },
+    {
+      id: "nexton-core", name: "Core World Sector", faction: "nexton",
+      seed: [1180, 1020], reach: 220,
+      desc: "The heart of Nexton territory, home to its core worlds Patria, Nerum and Mirfair.",
+    },
   ],
 
   systems: [
-    // Aurelian Core
-    { id: "solace",   name: "Solace",        x: 1000, y: 1000, type: "capital", pop: "41 billion",  desc: "Throne-world of the Concord. Its cities are built in rings around a captive sun.",
-      lore: "Solace has been the seat of the Ashen Thrones for eleven centuries. The Ember Court meets beneath the Ring of Kings, where each dynasty keeps a flame that has never been allowed to go out." },
-    { id: "meridian", name: "Meridian",      x: 1110, y: 915,  type: "world",   pop: "6 billion",   desc: "Bureaucratic hub. Every Concord permit is stamped here, eventually." },
-    { id: "kesh",     name: "Kesh",          x: 890,  y: 1085, type: "world",   pop: "3.2 billion", desc: "Garden world and customs gate where the Gilded Spine meets the Tithe Road." },
-    // Cinder March
-    { id: "pyre",     name: "Pyre",          x: 1420, y: 670,  type: "world",   pop: "900 million", desc: "A forge world so hot its oceans are molten tin." },
-    { id: "ashfall",  name: "Ashfall",       x: 1560, y: 800,  type: "outpost", pop: "40,000",      desc: "Mining camp on a world of grey snow. The snow is not snow." },
-    { id: "ember",    name: "Ember Gate",    x: 1290, y: 810,  type: "station", pop: "2 million",   desc: "Fortress-station guarding the Spine. Its guns have never been fired. Yet." },
-    // Hollow Spindle
-    { id: "myrr",     name: "Myrr Prime",    x: 1000, y: 330,  type: "capital", pop: "Unknown",     desc: "The Collective's first colony. Visitors return calmer, and a little different." },
-    { id: "eye",      name: "Spindle Eye",   x: 1110, y: 250,  type: "anomaly",                     desc: "A perfect sphere of darkness one light-hour wide. The Myrr say it is listening back." },
-    { id: "lacuna",   name: "Lacuna",        x: 890,  y: 460,  type: "world",   pop: "300 million", desc: "Border world half-absorbed into the chorus. Its people dream in unison." },
-    // Vesper Reach
-    { id: "halcyon",  name: "Halcyon",       x: 600,  y: 640,  type: "capital", pop: "12 billion",  desc: "Ocean capital of the Free Worlds. Its parliament floats, and occasionally sinks." },
-    { id: "wren",     name: "Wren",          x: 490,  y: 555,  type: "world",   pop: "800 million", desc: "Quiet orchard world famous for its wine and its deserters." },
-    { id: "bright",   name: "Brightwater",   x: 710,  y: 730,  type: "station", pop: "5 million",   desc: "The largest free port in the Expanse. Anything is for sale; most of it is legal." },
-    // Tidewater Belt
-    { id: "marrow",   name: "Marrow Sea",    x: 420,  y: 1120, type: "world",   pop: "1.4 billion", desc: "One endless ocean, one floating city, a thousand fishing fleets." },
-    { id: "saltglass",name: "Saltglass",     x: 530,  y: 1250, type: "world",   pop: "600 million", desc: "Crystal desert world. The dunes ring like bells at dawn." },
-    { id: "vigil",    name: "Vigil",         x: 330,  y: 990,  type: "outpost", pop: "8,000",       desc: "Listening post at the galactic rim. Someone is always on watch." },
-    // Gallows Drift
-    { id: "gallowsw", name: "Gallows",       x: 1000, y: 1565, type: "capital", pop: "9 billion",   desc: "Syndicate capital. The name is a joke. Mostly.",
-      lore: "Gallows was a prison colony until the inmates bought it. The Syndicate's Ledger Council still meets in the old execution hall, and still keeps the rope on display." },
-    { id: "rooks",    name: "Rook's Rest",   x: 870,  y: 1490, type: "station", pop: "700,000",     desc: "Casino-station and neutral ground. Debts here are settled in hours, one way or another." },
-    { id: "tithe",    name: "Tithe",         x: 1130, y: 1630, type: "world",   pop: "2 billion",   desc: "Counting-house world. Its moons are vaults." },
-    // Lantern Verge
-    { id: "lanternw", name: "Lantern",       x: 1565, y: 1275, type: "world",   pop: "1.1 billion", desc: "A neon boomtown that never sleeps, because sleeping costs extra." },
-    { id: "corsair",  name: "Corsair's Wake",x: 1690, y: 1165, type: "outpost", pop: "15,000",      desc: "Pirate roost tolerated by the Syndicate, for a cut." },
-    { id: "fallow",   name: "Fallow",        x: 1440, y: 1390, type: "world",   pop: "250 million", desc: "Farm world on the Concord border. Both sides claim its harvest." },
-    // The Pale
-    { id: "beacon",   name: "Pale Beacon",   x: 1530, y: 1660, type: "anomaly",                     desc: "A signal repeating every 71 seconds for 900 years. Nobody has answered it." },
-    // Thornwake
-    { id: "thorn",    name: "Thorn",         x: 470,  y: 1575, type: "ruin",                        desc: "Glassed during the Thornwake War. Scavengers still find the bones of cities." },
-    { id: "wreck",    name: "The Wreckyard", x: 590,  y: 1690, type: "station", pop: "~3,000",      desc: "A graveyard of fleets, lashed together into a lawless salvage town." },
+    {
+      id: "intima", name: "Intima System", x: 1180, y: 1020, faction: "nexton",
+      desc: "Home system of Nexton and its three core worlds.",
+      bodies: [
+        { id: "intima-star", name: "Intima", type: "sun" },
+        { id: "kenna",   name: "Kenna",   type: "protoplanet" },
+        { id: "mirfair", name: "Mirfair", type: "terrestrial", color: "#8fa9b8",
+          desc: "One of Nexton's core worlds, stripped of most of its resources by the spread of its cities." },
+        {
+          id: "patria", name: "Patria", type: "terrestrial", capital: true, color: "#7fae8c",
+          desc: "Nexton's capital and crown jewel: continent-spanning megacities caught between recovery and relentless pollution.",
+          details: {
+            "Function": "Nexton's Capital",
+            "Region": "Nexton Territory; Core World Sector",
+            "Sentient occupancy": "Primarily Human; Melting Pot",
+          },
+          lore:
+            "The home planet and crown jewel of Nexton. Patria is constantly in an unstable balance between the recovery of its natural state and the aggressive pollution that came with Nexton's hyper-industrialization. The planet used to be in a far more dire condition, although some degree of recovery was attainable after the FAS shared more sophisticated energy sources with the then-nascent conglomerate. Much of the planet is urbanized and contained within the few megacities that can cover huge chunks of a continent at a time, though there are patches of less-touched land where nature is still given free reign - albeit much of the fauna and flora being permanently altered as a consequence of Nexton's activities. This has meant that venturing into the wilderness is extremely dangerous, so more rural populations are uncommon and seem to be slowly decreasing with each passing generation.\n\n" +
+            "Patria has one of the densest populations of any Nexton planet with a very large proportion of that populace hailing from other worlds. The contrast between poverty and wealth is extreme here, meaning quality of life can differ wildly depending on who you ask. It's rare that the less fortunate can acquire the means to leave however, creating a sort of trap. Many seek to enlist in military service in order to venture out into the cosmos as a result.\n\n" +
+            "It's said that there's secrets buried within the depths of Patria, secrets that betray the origins of the ancient planet, though aside from the absolute top of Nexton's hierarchy, nobody is any the wiser of this.",
+        },
+        { id: "nerum",  name: "Nerum",  type: "terrestrial", color: "#a3a08a",
+          desc: "One of Nexton's core worlds, stripped of most of its resources by the spread of its cities." },
+        { id: "ultima", name: "Ultima", type: "gasgiant" },
+      ],
+    },
   ],
 
-  lanes: [
-    // The Gilded Spine — the great trade road from Halcyon to the forges
-    { a: "halcyon", b: "bright",  type: "major", route: "The Gilded Spine", desc: "The richest trade road in the Expanse, running sea to forge." },
-    { a: "bright",  b: "kesh",    type: "major", route: "The Gilded Spine", desc: "The richest trade road in the Expanse, running sea to forge." },
-    { a: "kesh",    b: "solace",  type: "major", route: "The Gilded Spine", desc: "The richest trade road in the Expanse, running sea to forge." },
-    { a: "solace",  b: "meridian",type: "major", route: "The Gilded Spine", desc: "The richest trade road in the Expanse, running sea to forge." },
-    { a: "meridian",b: "ember",   type: "major", route: "The Gilded Spine", desc: "The richest trade road in the Expanse, running sea to forge." },
-    { a: "ember",   b: "pyre",    type: "major", route: "The Gilded Spine", desc: "The richest trade road in the Expanse, running sea to forge." },
-    // The Tithe Road
-    { a: "kesh",    b: "rooks",   type: "major", route: "The Tithe Road", desc: "Every ship heading south pays the Syndicate twice: once to enter, once to leave." },
-    { a: "rooks",   b: "gallowsw",type: "major", route: "The Tithe Road", desc: "Every ship heading south pays the Syndicate twice: once to enter, once to leave." },
-    { a: "gallowsw",b: "tithe",   type: "major", route: "The Tithe Road", desc: "Every ship heading south pays the Syndicate twice: once to enter, once to leave." },
-    // Minor lanes
-    { a: "wren",    b: "halcyon", type: "minor" },
-    { a: "halcyon", b: "lacuna",  type: "minor", desc: "Fewer Halcyon ships return from Lacuna each year. The ones that do won't say why." },
-    { a: "lacuna",  b: "myrr",    type: "minor" },
-    { a: "myrr",    b: "eye",     type: "minor", desc: "The only lane to the Eye. Myrr pilots fly it with their eyes closed." },
-    { a: "pyre",    b: "ashfall", type: "minor" },
-    { a: "ashfall", b: "corsair", type: "minor" },
-    { a: "corsair", b: "lanternw",type: "minor" },
-    { a: "lanternw",b: "fallow",  type: "minor" },
-    { a: "fallow",  b: "tithe",   type: "minor" },
-    { a: "vigil",   b: "wren",    type: "minor" },
-    { a: "vigil",   b: "marrow",  type: "minor" },
-    { a: "marrow",  b: "saltglass",type: "minor" },
-    { a: "saltglass",b: "kesh",   type: "minor" },
-    { a: "saltglass",b: "rooks",  type: "minor" },
-    // Contested
-    { a: "lacuna",  b: "meridian",type: "contested", route: "The Murmur Line", desc: "Concord patrols swear the Myrr hum can be heard in the hull." },
-    { a: "fallow",  b: "solace",  type: "contested", route: "The Severance Run", desc: "The Concord calls it a supply line. The Syndicate calls it trespassing." },
-    // Smuggler routes
-    { a: "tithe",   b: "beacon",  type: "smuggler", desc: "Syndicate couriers run cargo toward the Beacon. Nobody asks what, or for whom." },
-    { a: "wreck",   b: "rooks",   type: "smuggler" },
-    { a: "thorn",   b: "saltglass",type: "smuggler" },
-    { a: "thorn",   b: "wreck",   type: "smuggler" },
-  ],
-
-  phenomena: [
-    { id: "shroud",   name: "The Shroud",     kind: "Nebula",       x: 1250, y: 470,  rx: 150, ry: 80,  rot: -25, color: "#7a5cff", desc: "Violet dust that eats sensor returns. Fleets hide here; some never come out." },
-    { id: "cauldron", name: "The Cauldron",   kind: "Ion Storm",    x: 700,  y: 1400, rx: 120, ry: 95,  rot: 15,  color: "#ff8a3d", desc: "A permanent storm of charged gas. Lightning here can strip a hull to bare metal." },
-    { id: "veil",     name: "Thessaly's Veil",kind: "Nebula",       x: 1750, y: 950,  rx: 90,  ry: 170, rot: 10,  color: "#3fb6ff", desc: "Blue nebula at the eastern rim, named for the explorer who charted it and stayed." },
-    { id: "scar",     name: "The Long Scar",  kind: "Gravitic Rift",x: 1300, y: 1800, rx: 190, ry: 35,  rot: -12, color: "#ff4d8d", desc: "A tear in local space. Light bends wrong here, and so does time." },
-  ],
+  lanes: [],
+  phenomena: [],
 };
