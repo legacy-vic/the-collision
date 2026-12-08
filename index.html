@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Map</title>
+<style>
+  :root {
+    --bg: #04050b;
+    --ink: #e9ecf5;
+    --muted: #8c94ab;
+    --line: rgba(160, 175, 220, 0.16);
+    --glass: rgba(12, 15, 28, 0.78);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+
+  #map { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 50%, #0b0e22 0%, #04050b 70%); }
+  #stars, #galaxy { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #galaxy { transform-origin: 0 0; }
+  #svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #svg.dragging { cursor: grabbing; }
+
+  /* ---------- map elements ---------- */
+  .sector path { stroke-width: 1.2; vector-effect: non-scaling-stroke; fill-opacity: 0.09; stroke-opacity: 0.45; transition: fill-opacity .2s, stroke-opacity .2s; }
+  .sector:hover path, .sector.hl path { fill-opacity: 0.22; stroke-opacity: 0.9; }
+  .sector.dim path { fill-opacity: 0.02; stroke-opacity: 0.12; }
+  .sector-label { font: 600 30px var(--sans); letter-spacing: 0.32em; text-transform: uppercase; text-anchor: middle; pointer-events: none; fill-opacity: 0.38; transition: opacity .3s; }
+
+  .phen ellipse { opacity: 0.55; transition: opacity .2s; }
+  .phen:hover ellipse { opacity: 0.9; }
+
+  .lane .vis { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0.6; transition: opacity .15s; }
+  .lane .hit { stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; }
+  .lane:hover .vis, .lane.hl .vis { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+  .lane.route-hl .vis { opacity: 1; }
+
+  .sys { cursor: pointer; }
+  .sys .glow { opacity: 0.22; transition: opacity .2s; }
+  .sys:hover .glow, .sys.hl .glow { opacity: 0.55; }
+  .sys .core { stroke: #04050b; stroke-width: 1.2; }
+  .sys .ring { fill: none; stroke-width: 1.1; }
+  .sys .label { font: 500 12px var(--sans); fill: #dfe4f2; text-anchor: middle; paint-order: stroke; stroke: rgba(4,5,11,.85); stroke-width: 3px; pointer-events: none; transition: opacity .2s; }
+  .sys.capital .label { font-weight: 700; font-size: 13.5px; letter-spacing: .04em; }
+  .sys.anomaly .ring { animation: pulse 2.6s ease-in-out infinite; transform-origin: 0 0; }
+  @keyframes pulse { 0%,100% { opacity: .3; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+
+  .far .sys:not(.capital) .label { opacity: 0; }
+  .near .sector-label { opacity: 0.35; }
+  .hide-sectors #l-sectors, .hide-sectors #l-sectorlabels { display: none; }
+  .hide-lanes #l-lanes { display: none; }
+  .hide-labels .label, .hide-labels .sector-label { display: none; }
+  .hide-phen #l-phen { display: none; }
+  .selected .core { stroke: #fff; stroke-width: 2; }
+
+  /* ---------- chrome ---------- */
+  header { position: fixed; top: 22px; left: 26px; pointer-events: none; }
+  header h1 { margin: 0; font: 400 30px/1.1 var(--serif); letter-spacing: .02em; text-shadow: 0 2px 18px rgba(0,0,0,.8); }
+  header p { margin: 6px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  .card { background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+
+  #legend { position: fixed; left: 26px; bottom: 26px; width: 250px; padding: 14px 16px; font-size: 13px; }
+  #legend h3 { margin: 0 0 8px; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  #legend h3:not(:first-child) { margin-top: 14px; }
+  .fac { display: flex; align-items: center; gap: 9px; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; cursor: pointer; }
+  .fac:hover { background: rgba(255,255,255,.06); }
+  .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; }
+  .lt { display: flex; align-items: center; gap: 9px; padding: 3px 0; color: #c7cde0; }
+  .lt svg { flex: none; }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .toggles label { display: flex; gap: 7px; align-items: center; cursor: pointer; color: #c7cde0; }
+  .toggles input { accent-color: #e8b04b; margin: 0; }
+
+  #controls { position: fixed; right: 26px; bottom: 26px; display: flex; flex-direction: column; gap: 6px; }
+  #controls button { width: 38px; height: 38px; font: 500 18px var(--sans); color: var(--ink); cursor: pointer; }
+  #controls button:hover { border-color: rgba(255,255,255,.35); }
+
+  #search { position: fixed; top: 24px; right: 26px; width: 260px; }
+  #search input { width: 100%; padding: 10px 14px; font: 14px var(--sans); color: var(--ink); background: transparent; border: 0; outline: none; }
+  #results { list-style: none; margin: 0; padding: 0 0 6px; max-height: 260px; overflow: auto; }
+  #results:empty { display: none; }
+  #results li { padding: 7px 14px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+  #results li small { color: var(--muted); font-size: 11px; margin-left: auto; }
+  #results li:hover, #results li.on { background: rgba(255,255,255,.07); }
+
+  /* ---------- hover toast ---------- */
+  #toast { position: fixed; left: 0; top: 0; max-width: 300px; padding: 12px 14px 12px 16px; pointer-events: none;
+           opacity: 0; transform: translateY(4px) scale(.98); transition: opacity .14s, transform .14s; z-index: 10; overflow: hidden; }
+  #toast.show { opacity: 1; transform: none; }
+  #toast::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, #fff); }
+  .kicker { font-size: 10.5px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--accent, var(--muted)); }
+  .kicker span { color: var(--muted); }
+  .t-title { margin: 3px 0 6px; font: 400 20px/1.15 var(--serif); }
+  .flavor { margin: 0; font: italic 14px/1.45 var(--serif); color: #cfd4e4; }
+  .meta { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 12px; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; }
+  .hint { margin-top: 8px; font-size: 10.5px; color: var(--muted); letter-spacing: .05em; }
+
+  /* ---------- detail panel ---------- */
+  #panel { position: fixed; top: 80px; right: 26px; width: 320px; max-height: calc(100vh - 170px); overflow: auto; padding: 18px 20px 20px;
+           transform: translateX(20px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  #panel.open { transform: none; opacity: 1; pointer-events: auto; }
+  #panel .t-title { font-size: 26px; }
+  #panel .flavor { font-size: 15px; }
+  #panel .lore { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: #b9c0d4; }
+  #panel h4 { margin: 16px 0 6px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  #panel ul { list-style: none; margin: 0; padding: 0; }
+  #panel li a { display: flex; align-items: center; gap: 8px; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; cursor: pointer; }
+  #panel li a:hover { background: rgba(255,255,255,.07); }
+  #panel li a small { margin-left: auto; color: var(--muted); font-size: 11px; }
+  #close { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; }
+  #close:hover { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    #legend { display: none; }
+    #search { left: 26px; right: 26px; top: 90px; width: auto; }
+    #panel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 50vh; }
+  }
+</style>
+</head>
+<body>
+<div id="map">
+  <canvas id="stars"></canvas>
+  <canvas id="galaxy"></canvas>
+  <svg id="svg" class="far">
+    <defs>
+      <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <g id="world">
+      <g id="l-sectors"></g>
+      <g id="l-sectorlabels"></g>
+      <g id="l-phen"></g>
+      <g id="l-lanes"></g>
+      <g id="l-systems"></g>
+    </g>
+  </svg>
+</div>
+
+<header><h1 id="g-name"></h1><p id="g-sub"></p></header>
+
+<div id="search" class="card">
+  <input id="q" type="search" placeholder="Search worlds, sectors, factions…" autocomplete="off">
+  <ul id="results"></ul>
+</div>
+
+<aside id="legend" class="card">
+  <h3>Factions</h3><div id="factions"></div>
+  <h3>Lanes</h3><div id="lanetypes"></div>
+  <h3>Layers</h3>
+  <div class="toggles">
+    <label><input type="checkbox" data-layer="hide-sectors" checked> Sectors</label>
+    <label><input type="checkbox" data-layer="hide-lanes" checked> Lanes</label>
+    <label><input type="checkbox" data-layer="hide-labels" checked> Labels</label>
+    <label><input type="checkbox" data-layer="hide-phen" checked> Phenomena</label>
+  </div>
+</aside>
+
+<div id="controls">
+  <button class="card" id="zin" title="Zoom in">+</button>
+  <button class="card" id="zout" title="Zoom out">−</button>
+  <button class="card" id="reset" title="Reset view">⌂</button>
+</div>
+
+<aside id="panel" class="card"><button id="close" title="Close">×</button><div id="panel-body"></div></aside>
+<div id="toast" class="card"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const G = window.GALAXY;
+  const S = G.size, C = S / 2;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const svg = $("svg"), world = $("world");
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function el(tag, attrs = {}, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  $("g-name").textContent = G.name;
+  $("g-sub").textContent = G.subtitle;
+  document.title = G.name + " — Galaxy Map";
+
+  /* ---------------- index data ---------------- */
+  const sysById = {}, secById = {};
+  G.sectors.forEach(s => { secById[s.id] = s; s.systems = []; });
+  const nearestSector = (x, y) => G.sectors.reduce((best, s) => {
+    const d = (s.seed[0] - x) ** 2 + (s.seed[1] - y) ** 2;
+    return d < best.d ? { s, d } : best;
+  }, { s: null, d: Infinity }).s;
+  G.systems.forEach(sys => {
+    sysById[sys.id] = sys;
+    sys.sector = nearestSector(sys.x, sys.y);
+    sys.sector.systems.push(sys);
+    sys.faction = sys.faction || sys.sector.faction;
+    sys.lanes = [];
+  });
+  G.lanes.forEach(l => {
+    l.A = sysById[l.a]; l.B = sysById[l.b];
+    if (!l.A || !l.B) { console.warn("Lane references unknown system:", l); return; }
+    l.A.lanes.push(l); l.B.lanes.push(l);
+    l.ly = Math.round(Math.hypot(l.A.x - l.B.x, l.A.y - l.B.y) * (G.lightYearsPerUnit || 1));
+  });
+  const fac = id => G.factions[id] || G.factions.none;
+
+  /* ---------------- sectors (Voronoi clipped to the galaxy disc) ---------------- */
+  function clip(poly, a, b) {
+    const nx = b[0] - a[0], ny = b[1] - a[1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const f = p => (p[0] - mx) * nx + (p[1] - my) * ny;
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    return out;
+  }
+  const disc = Array.from({ length: 120 }, (_, i) => { const a = i / 120 * Math.PI * 2; return [C + Math.cos(a) * G.radius, C + Math.sin(a) * G.radius]; });
+  G.sectors.forEach(s => {
+    let poly = disc;
+    G.sectors.forEach(o => { if (o !== s) poly = clip(poly, s.seed, o.seed); });
+    s.poly = poly;
+    // area centroid for the label
+    let A = 0, cx = 0, cy = 0;
+    poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr; });
+    s.cx = cx / (3 * A); s.cy = cy / (3 * A);
+    if (s.labelAt) [s.cx, s.cy] = s.labelAt;
+    else { // nudge the name off any world sitting under it
+      for (let tries = 0; tries < 6 && s.systems.some(y => Math.abs(y.x - s.cx) < 150 && Math.abs(y.y - s.cy) < 55); tries++) s.cy += 45;
+    }
+    const color = fac(s.faction).color;
+    const g = el("g", { class: "sector", "data-kind": "sector", "data-id": s.id }, $("l-sectors"));
+    el("path", { d: "M" + poly.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z", fill: color, stroke: color }, g);
+    s.node = g;
+    const t = el("text", { class: "sector-label", x: s.cx, y: s.cy, fill: color }, $("l-sectorlabels"));
+    t.textContent = s.name;
+  });
+
+  /* ---------------- phenomena ---------------- */
+  (G.phenomena || []).forEach(p => {
+    const g = el("g", { class: "phen", "data-kind": "phen", "data-id": p.id, transform: `translate(${p.x},${p.y}) rotate(${p.rot || 0})` }, $("l-phen"));
+    const gid = "pg-" + p.id;
+    const rg = el("radialGradient", { id: gid }, svg.querySelector("defs"));
+    el("stop", { offset: "0", "stop-color": p.color, "stop-opacity": ".75" }, rg);
+    el("stop", { offset: "1", "stop-color": p.color, "stop-opacity": "0" }, rg);
+    el("ellipse", { rx: p.rx, ry: p.ry, fill: `url(#${gid})`, filter: "url(#blur)" }, g);
+    el("ellipse", { rx: p.rx * 0.8, ry: p.ry * 0.8, fill: "transparent" }, g); // crisp hit area
+    p.node = g;
+  });
+
+  /* ---------------- lanes ---------------- */
+  G.lanes.forEach((l, i) => {
+    if (!l.A) return;
+    l.id = "lane" + i;
+    const lt = G.laneTypes[l.type] || G.laneTypes.minor;
+    const g = el("g", { class: "lane", "data-kind": "lane", "data-id": l.id, style: `color:${lt.color}` }, $("l-lanes"));
+    const pts = { x1: l.A.x, y1: l.A.y, x2: l.B.x, y2: l.B.y };
+    el("line", { ...pts, class: "vis", stroke: lt.color, "stroke-width": lt.width, "stroke-dasharray": lt.dash || "none" }, g);
+    el("line", { ...pts, class: "hit" }, g);
+    l.node = g;
+  });
+  const laneById = Object.fromEntries(G.lanes.filter(l => l.id).map(l => [l.id, l]));
+
+  /* ---------------- systems ---------------- */
+  const R = { capital: 7.5, world: 5, station: 4.5, outpost: 3.5, anomaly: 5, ruin: 4.5 };
+  G.systems.forEach(sys => {
+    const color = fac(sys.faction).color, r = R[sys.type] || 5;
+    const g = el("g", { class: "sys " + sys.type, "data-kind": "system", "data-id": sys.id }, $("l-systems"));
+    el("circle", { class: "glow", r: r * 3.2, fill: color, filter: "url(#blur)", style: "filter:blur(3px)" }, g);
+    if (sys.type === "station") el("rect", { class: "core", x: -r, y: -r, width: r * 2, height: r * 2, fill: color, transform: "rotate(45)" }, g);
+    else if (sys.type === "ruin") el("circle", { class: "core", r, fill: "#3a3d48", stroke: color }, g);
+    else if (sys.type === "anomaly") { el("circle", { class: "core", r: r * 0.55, fill: "#fff" }, g); el("circle", { class: "ring", r: r * 1.8, stroke: color }, g); }
+    else el("circle", { class: "core", r, fill: color }, g);
+    if (sys.type === "capital") el("circle", { class: "ring", r: r + 4.5, stroke: color, "stroke-opacity": .7 }, g);
+    el("circle", { r: Math.max(r * 2, 11), fill: "transparent" }, g); // generous hover target
+    const t = el("text", { class: "label", y: r + 17 }, g);
+    t.textContent = sys.name;
+    sys.node = g;
+  });
+
+  /* ---------------- canvases: far stars + galaxy texture ---------------- */
+  const starsCv = $("stars"), galCv = $("galaxy");
+  function paintStars() {
+    const dpr = devicePixelRatio || 1, w = innerWidth, h = innerHeight;
+    starsCv.width = w * dpr; starsCv.height = h * dpr; starsCv.style.width = w + "px"; starsCv.style.height = h + "px";
+    const g = starsCv.getContext("2d"); g.scale(dpr, dpr);
+    const r = rng(42);
+    for (let i = 0; i < (w * h) / 900; i++) {
+      g.fillStyle = `rgba(${200 + r() * 55},${210 + r() * 45},255,${0.15 + r() * 0.5})`;
+      g.fillRect(r() * w, r() * h, r() < 0.93 ? 1 : 1.8, r() < 0.93 ? 1 : 1.8);
+    }
+  }
+  function paintGalaxy() {
+    galCv.width = galCv.height = S;
+    const g = galCv.getContext("2d"), r = rng(7), gauss = () => (r() + r() + r() - 1.5) / 1.5;
+    let grd = g.createRadialGradient(C, C, 0, C, C, G.radius * 1.05);
+    grd.addColorStop(0, "rgba(255,232,190,0.85)");
+    grd.addColorStop(0.05, "rgba(255,200,150,0.45)");
+    grd.addColorStop(0.2, "rgba(170,130,220,0.14)");
+    grd.addColorStop(0.6, "rgba(70,90,180,0.07)");
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = "lighter";
+    const arms = 4, wind = 1.5, r0 = 50;
+    // dust clouds along the arms
+    for (let i = 0; i < 900; i++) {
+      const arm = i % arms, t = Math.pow(r(), 0.8), rad = r0 + t * (G.radius - r0);
+      const a = arm * Math.PI * 2 / arms + Math.log(rad / r0) * wind + gauss() * 0.28;
+      const x = C + Math.cos(a) * rad, y = C + Math.sin(a) * rad, s = 25 + r() * 55;
+      const c = r() < 0.5 ? "110,120,255" : r() < 0.6 ? "200,110,255" : "255,150,170";
+      const dg = g.createRadialGradient(x, y, 0, x, y, s);
+      dg.addColorStop(0, `rgba(${c},0.05)`); dg.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = dg; g.fillRect(x - s, y - s, s * 2, s * 2);
+    }
+    // stars in the arms
+    for (let i = 0; i < 16000; i++) {
+      const arm = i % arms, t = Math.pow(r(), 0.65), rad = r0 * 0.5 + t * (G.radius - r0 * 0.5);
+      const spread = 0.18 + 0.25 * (1 - t);
+      const a = arm * Math.PI * 2 / arms + Math.log(Math.max(rad, r0) / r0) * wind + gauss() * spread;
+      const rr = rad + gauss() * 30;
+      const x = C + Math.cos(a) * rr, y = C + Math.sin(a) * rr;
+      const warm = r() < 0.25 * (1 - t) + 0.08;
+      g.fillStyle = warm ? `rgba(255,${200 + r() * 40},${150 + r() * 50},${0.35 + r() * 0.5})` : `rgba(${190 + r() * 50},${205 + r() * 40},255,${0.25 + r() * 0.55})`;
+      const sz = r() < 0.96 ? 1 + r() * 0.8 : 2 + r() * 1.5;
+      g.fillRect(x, y, sz, sz);
+    }
+    // halo stars
+    for (let i = 0; i < 3500; i++) {
+      const a = r() * Math.PI * 2, rad = Math.pow(r(), 0.5) * G.radius;
+      g.fillStyle = `rgba(220,225,255,${0.1 + r() * 0.35})`;
+      g.fillRect(C + Math.cos(a) * rad, C + Math.sin(a) * rad, 1, 1);
+    }
+  }
+  paintStars(); paintGalaxy();
+
+  /* ---------------- view: pan & zoom ---------------- */
+  const view = { k: 1, x: 0, y: 0 };
+  let minK = 0.2, maxK = 6;
+  function fitView() {
+    const k = Math.min(innerWidth, innerHeight) / (G.radius * 2 + 120);
+    return { k, x: innerWidth / 2 - C * k, y: innerHeight / 2 - C * k };
+  }
+  function apply() {
+    world.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
+    galCv.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
+    const s = 1 / Math.pow(view.k, 0.72); // markers grow gently as you zoom in
+    G.systems.forEach(sys => sys.node.setAttribute("transform", `translate(${sys.x},${sys.y}) scale(${s})`));
+    const fit = fitView().k;
+    svg.classList.toggle("far", view.k < fit * 1.5);
+    svg.classList.toggle("near", view.k > fit * 3);
+  }
+  function zoomAt(sx, sy, f) {
+    const k2 = Math.min(maxK, Math.max(minK, view.k * f)); f = k2 / view.k;
+    view.x = sx - (sx - view.x) * f; view.y = sy - (sy - view.y) * f; view.k = k2; apply();
+  }
+  let anim;
+  function flyTo(target, ms = 650) {
+    cancelAnimationFrame(anim);
+    const from = { ...view }, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      view.k = from.k + (target.k - from.k) * e; view.x = from.x + (target.x - from.x) * e; view.y = from.y + (target.y - from.y) * e;
+      apply(); if (t < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function focusPoint(wx, wy, k) {
+    const offset = $("panel").classList.contains("open") && innerWidth > 760 ? 170 : 0;
+    flyTo({ k, x: (innerWidth / 2 - offset) - wx * k, y: innerHeight / 2 - wy * k });
+  }
+  Object.assign(view, fitView()); minK = view.k * 0.6; apply();
+
+  svg.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+  let drag = null;
+  const pointers = new Map();
+  svg.addEventListener("pointerdown", e => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+    cancelAnimationFrame(anim);
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", e => {
+    if (pointers.size === 2 && pointers.has(e.pointerId)) { // pinch zoom
+      const [a, b] = [...pointers.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const [c, d] = [...pointers.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
+      zoomAt((c.x + d.x) / 2, (c.y + d.y) / 2, d1 / d0); drag.moved = true; return;
+    }
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (drag && pointers.size) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; svg.classList.add("dragging"); hideToast(); }
+      if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; apply(); return; }
+    }
+    hover(e);
+  });
+  const endDrag = e => {
+    pointers.delete(e.pointerId);
+    if (drag && !drag.moved && e.type === "pointerup") {
+      const t = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-kind]");
+      if (t) select(t.dataset.kind, t.dataset.id, false); else closePanel();
+    }
+    if (!pointers.size) { drag = null; svg.classList.remove("dragging"); }
+  };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("pointerleave", hideToast);
+
+  $("zin").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.5);
+  $("zout").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.5);
+  $("reset").onclick = () => { closePanel(); flyTo(fitView()); };
+  addEventListener("resize", () => { paintStars(); apply(); });
+
+  /* ---------------- content: what each thing says ---------------- */
+  function info(kind, id) {
+    if (kind === "system") {
+      const s = sysById[id], f = fac(s.faction);
+      return {
+        accent: f.color, title: s.name, flavor: s.desc, lore: s.lore,
+        kicker: `${(G.systemTypes[s.type] || {}).label || s.type} <span>· ${esc(f.name)}</span>`,
+        meta: [["Sector", s.sector.name], s.pop && ["Population", s.pop], ["Lanes", s.lanes.length || "None"]],
+        lists: [["Connections", s.lanes.map(l => { const o = l.A === s ? l.B : l.A; return { kind: "system", id: o.id, name: o.name, color: fac(o.faction).color, note: (G.laneTypes[l.type] || {}).label }; })]],
+        focus: [s.x, s.y, 2.6],
+      };
+    }
+    if (kind === "sector") {
+      const s = secById[id], f = fac(s.faction);
+      return {
+        accent: f.color, title: s.name, flavor: s.desc, lore: s.lore, kicker: `Sector <span>· ${esc(f.name)}</span>`,
+        meta: [["Held by", f.name], ["Systems", s.systems.length]],
+        lists: [["Systems", s.systems.map(x => ({ kind: "system", id: x.id, name: x.name, color: f.color, note: (G.systemTypes[x.type] || {}).label }))]],
+        focus: [s.cx, s.cy, fitView().k * 2.4],
+      };
+    }
+    if (kind === "faction") {
+      const f = fac(id), secs = G.sectors.filter(s => s.faction === id), syss = G.systems.filter(s => s.faction === id);
+      const seat = syss.find(s => s.type === "capital");
+      return {
+        accent: f.color, title: f.name, flavor: f.motto, lore: f.desc, kicker: "Faction",
+        meta: [seat && ["Seat", seat.name], ["Sectors", secs.length], ["Systems", syss.length]],
+        lists: [["Territory", secs.map(s => ({ kind: "sector", id: s.id, name: s.name, color: f.color, note: s.systems.length + " systems" }))]],
+        toastLore: true,
+      };
+    }
+    if (kind === "lane") {
+      const l = laneById[id], lt = G.laneTypes[l.type] || {};
+      return {
+        accent: lt.color, title: l.route || `${l.A.name} — ${l.B.name}`, flavor: l.desc || lt.flavor, kicker: lt.label,
+        meta: [l.route && ["Segment", `${l.A.name} — ${l.B.name}`], ["Length", l.ly.toLocaleString() + " ly"]],
+        lists: [["Endpoints", [l.A, l.B].map(s => ({ kind: "system", id: s.id, name: s.name, color: fac(s.faction).color, note: s.sector.name }))]],
+        focus: [(l.A.x + l.B.x) / 2, (l.A.y + l.B.y) / 2, fitView().k * 3],
+      };
+    }
+    if (kind === "phen") {
+      const p = G.phenomena.find(p => p.id === id);
+      const near = G.systems.filter(s => Math.hypot(s.x - p.x, s.y - p.y) < Math.max(p.rx, p.ry) + 160);
+      return {
+        accent: p.color, title: p.name, flavor: p.desc, lore: p.lore, kicker: p.kind,
+        meta: [["Region", nearestSector(p.x, p.y).name]],
+        lists: [["Nearby", near.map(s => ({ kind: "system", id: s.id, name: s.name, color: fac(s.faction).color }))]],
+        focus: [p.x, p.y, fitView().k * 3],
+      };
+    }
+  }
+  const metaHTML = m => { m = m.filter(Boolean); return m.length ? `<dl class="meta">${m.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""; };
+
+  /* ---------------- hover toast ---------------- */
+  const toast = $("toast");
+  let hovered = null;
+  function hover(e) {
+    const t = e.target.closest && e.target.closest("[data-kind]");
+    const key = t ? t.dataset.kind + ":" + t.dataset.id : null;
+    if (!t) { hideToast(); return; }
+    if (key !== hovered) {
+      hovered = key;
+      const d = info(t.dataset.kind, t.dataset.id);
+      toast.style.setProperty("--accent", d.accent);
+      toast.innerHTML = `<div class="kicker">${d.kicker}</div><div class="t-title">${esc(d.title)}</div>`
+        + `<p class="flavor">${esc(d.flavor)}</p>${metaHTML(d.meta)}<div class="hint">Click for details</div>`;
+      toast.classList.add("show");
+    }
+    placeToast(e.clientX, e.clientY);
+  }
+  function placeToast(x, y) {
+    const w = toast.offsetWidth, h = toast.offsetHeight, pad = 18;
+    let left = x + pad, top = y + pad;
+    if (left + w > innerWidth - 10) left = x - w - pad;
+    if (top + h > innerHeight - 10) top = y - h - pad;
+    toast.style.left = Math.max(10, left) + "px"; toast.style.top = Math.max(10, top) + "px";
+  }
+  function hideToast() { hovered = null; toast.classList.remove("show"); }
+
+  /* ---------------- click: detail panel ---------------- */
+  const panel = $("panel");
+  let selectedNode = null;
+  function select(kind, id, fly = true) {
+    const d = info(kind, id);
+    hideToast();
+    selectedNode?.classList.remove("selected");
+    selectedNode = kind === "system" ? sysById[id].node : null;
+    selectedNode?.classList.add("selected");
+    panel.style.setProperty("--accent", d.accent);
+    $("panel-body").innerHTML =
+      `<div class="kicker" style="color:${d.accent}">${d.kicker}</div><div class="t-title">${esc(d.title)}</div>`
+      + `<p class="flavor">${esc(d.flavor)}</p>${d.lore ? `<p class="lore">${esc(d.lore)}</p>` : ""}${metaHTML(d.meta)}`
+      + (d.lists || []).filter(([, items]) => items.length).map(([h, items]) => `<h4>${esc(h)}</h4><ul>${items.map(it =>
+          `<li><a data-go="${it.kind}:${it.id}"><span class="sw" style="color:${it.color};background:${it.color}"></span>${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}</a></li>`).join("")}</ul>`).join("");
+    panel.classList.add("open");
+    if (fly && d.focus) focusPoint(d.focus[0], d.focus[1], Math.max(view.k, d.focus[2]));
+  }
+  function closePanel() { panel.classList.remove("open"); selectedNode?.classList.remove("selected"); selectedNode = null; }
+  $("close").onclick = closePanel;
+  panel.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { const [k, id] = a.dataset.go.split(":"); select(k, id); } });
+  addEventListener("keydown", e => { if (e.key === "Escape") { closePanel(); $("q").blur(); } });
+
+  /* ---------------- legend ---------------- */
+  for (const [id, f] of Object.entries(G.factions)) {
+    const row = document.createElement("div");
+    row.className = "fac";
+    row.innerHTML = `<span class="sw" style="color:${f.color};background:${f.color}"></span>${esc(f.name)}`;
+    row.onmouseenter = e => {
+      G.sectors.forEach(s => { s.node.classList.toggle("hl", s.faction === id); s.node.classList.toggle("dim", s.faction !== id); });
+      const d = info("faction", id);
+      toast.style.setProperty("--accent", d.accent);
+      toast.innerHTML = `<div class="kicker">Faction</div><div class="t-title">${esc(d.title)}</div><p class="flavor">${esc(d.flavor)}</p>`
+        + `<p class="flavor" style="font-style:normal;font-family:var(--sans);font-size:12.5px;margin-top:6px;color:#b9c0d4">${esc(d.lore)}</p>${metaHTML(d.meta)}`;
+      toast.classList.add("show");
+      const r = row.getBoundingClientRect();
+      placeToast(r.right + 8, r.top - 20);
+    };
+    row.onmouseleave = () => { G.sectors.forEach(s => s.node.classList.remove("hl", "dim")); hideToast(); };
+    row.onclick = () => { select("faction", id); flyTo(fitView()); };
+    $("factions").appendChild(row);
+  }
+  for (const lt of Object.values(G.laneTypes)) {
+    const row = document.createElement("div");
+    row.className = "lt";
+    row.innerHTML = `<svg width="30" height="8"><line x1="1" y1="4" x2="29" y2="4" stroke="${lt.color}" stroke-width="${lt.width}" stroke-dasharray="${lt.dash || "none"}" stroke-linecap="round"/></svg>${esc(lt.label)}`;
+    $("lanetypes").appendChild(row);
+  }
+  document.querySelectorAll("[data-layer]").forEach(cb => cb.onchange = () => svg.classList.toggle(cb.dataset.layer, !cb.checked));
+
+  /* highlight a whole named route when hovering any of its segments */
+  $("l-lanes").addEventListener("pointerover", e => {
+    const t = e.target.closest(".lane"); if (!t) return;
+    const l = laneById[t.dataset.id];
+    if (l.route) G.lanes.forEach(o => o.node?.classList.toggle("route-hl", o.route === l.route));
+  });
+  $("l-lanes").addEventListener("pointerout", () => G.lanes.forEach(o => o.node?.classList.remove("route-hl")));
+
+  /* ---------------- search ---------------- */
+  const index = [
+    ...G.systems.map(s => ({ kind: "system", id: s.id, name: s.name, note: (G.systemTypes[s.type] || {}).label, color: fac(s.faction).color })),
+    ...G.sectors.map(s => ({ kind: "sector", id: s.id, name: s.name, note: "Sector", color: fac(s.faction).color })),
+    ...Object.entries(G.factions).map(([id, f]) => ({ kind: "faction", id, name: f.name, note: "Faction", color: f.color })),
+    ...(G.phenomena || []).map(p => ({ kind: "phen", id: p.id, name: p.name, note: p.kind, color: p.color })),
+    ...[...new Set(G.lanes.filter(l => l.route && l.id).map(l => l.route))].map(r => { const l = G.lanes.find(x => x.route === r); return { kind: "lane", id: l.id, name: r, note: "Route", color: G.laneTypes[l.type].color }; }),
+  ];
+  const q = $("q"), results = $("results");
+  let cursor = 0, hits = [];
+  function renderResults() {
+    const term = q.value.trim().toLowerCase();
+    hits = term ? index.filter(it => it.name.toLowerCase().includes(term)).slice(0, 8) : [];
+    cursor = Math.min(cursor, Math.max(0, hits.length - 1));
+    results.innerHTML = hits.map((it, i) => `<li class="${i === cursor ? "on" : ""}" data-i="${i}"><span class="sw" style="color:${it.color};background:${it.color}"></span>${esc(it.name)}<small>${esc(it.note)}</small></li>`).join("");
+  }
+  function choose(i) { const it = hits[i]; if (!it) return; select(it.kind, it.id); if (it.kind === "faction") flyTo(fitView()); q.value = ""; renderResults(); q.blur(); }
+  q.addEventListener("input", () => { cursor = 0; renderResults(); });
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { cursor = Math.min(hits.length - 1, cursor + 1); renderResults(); e.preventDefault(); }
+    if (e.key === "ArrowUp") { cursor = Math.max(0, cursor - 1); renderResults(); e.preventDefault(); }
+    if (e.key === "Enter") choose(cursor);
+  });
+  results.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.dataset.i); });
+  addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+})();
+</script>
+</body>
+</html>
