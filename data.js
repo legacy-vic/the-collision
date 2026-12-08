@@ -107,6 +107,8 @@ window.GALAXY = {
     protoplanet: { label: "Proto Planet",       color: "#a88b6e", r: 3 },
     terrestrial: { label: "Terrestrial Planet", color: "#7fb8e8", r: 4.5 },
     gasgiant:    { label: "Gas Giant",          color: "#d9a066", r: 7 },
+    oceanic:     { label: "Oceanic Planet",     color: "#3f8fe0", r: 4.8 },
+    toroidal:    { label: "Toroidal Planet",    color: "#9fd3a8", r: 5.5 },  // ring-world: drawn as a ring
   },
 
   laneTypes: {
@@ -117,6 +119,11 @@ window.GALAXY = {
   },
 
   sectors: [
+    {
+      id: "fas-core", name: "Core World Sector", faction: "fas",
+      desc: "The heart of the Federation, home to its capital Pem Prime and the Lothlirian homeworld.",
+      // no drawn border yet; add  polygon: [[x,y], ...]  to draw one
+    },
     {
       id: "nexton-core", name: "Core World Sector", faction: "nexton",
       // no drawn border yet; add  polygon: [[x,y], ...]  to draw one
@@ -149,6 +156,41 @@ window.GALAXY = {
         { id: "nerum",  name: "Nerum",  type: "terrestrial", color: "#a3a08a",
           desc: "One of Nexton's core worlds, stripped of most of its resources by the spread of its cities." },
         { id: "ultima", name: "Ultima", type: "gasgiant" },
+      ],
+    },
+    {
+      id: "prismare", name: "Prismare System", x: 1262, y: 833, faction: "fas", sector: "fas-core",
+      desc: "Home system of the Lothlirians and seat of the Federation's capital.",
+      bodies: [
+        { id: "prismare-star", name: "Prismare", type: "sun" },
+        { id: "calla", name: "Calla", type: "protoplanet" },
+        {
+          id: "pem-prime", name: "Pem Prime", type: "toroidal", capital: true, color: "#8fd19e",
+          desc: "The Federation's capital: a terraformed ring-world of gardens and sky-linked megatowers, open only to the very richest.",
+          details: {
+            "Type": "Planet (Toroidal)",
+            "Function": "FAS Capital",
+            "Region": "Federation Territory; Core World Sector",
+            "Sentient occupancy": "Melting Pot",
+          },
+          lore:
+            "Pem Prime was a ring-world situated in the same star system as Loth, homeworld of the Lothlirians. Despite this, the planet was omitted from their burgeoning colonization program, on account of its inhospitable conditions. However, after the formation of the Federation a century later, the ring-world saw renewed interest, principally as a candidate for the federal capital. After its selection as a neutral seat of government for the Federation, the Lothlirians terraformed the surface into pristine grasslands, forests, and ocean.\n\n" +
+            "Their terraforming continued until the planet was covered with manicured gardens and great towers that filled the horizon. These megatowers interconnect via elevated paths and monorails, creating a vast network in the sky that connects all structures on the planet. Vast stretches of land remains undeveloped underfoot however, preserving much of the planet's greenery. According to its architects, Pem Prime reflects the nature of the Federation of Allied Systems, lifting up burgeoning civilizations without trampling on their cultural beauty.\n\n" +
+            "Pem Prime's tight restrictions on development has artificially restricted the planet's population to the very richest of Federation society, from top media icons to business moguls, as residential units have become invaluable assets as a result. Naturally, of course, the politicians reserve exclusive rights on the planet, such as guaranteed accommodation for the duration of their tenure. Overtime, access to the planet has become more restrictive for non-residents to boot.",
+        },
+        {
+          // Listed as "Loth" in the Prismare System list; Lothlir's own note gives its system as "Loth".
+          id: "lothlir", name: "Lothlir", type: "terrestrial", color: "#4fbf7a",
+          desc: "A docile, sterile eco-world of seven vast green cities, where its predators survive only in museums.",
+          details: {
+            "Function": "Core World",
+            "Region": "Federation Territory; Core World Sector",
+            "Sentient occupancy": "Melting pot",
+          },
+          lore:
+            "The capital of the Federation of Allied Systems. Lothlir is an extremely docile and sterile environment. A huge juxtaposition from the rest of the territory it resides in. The predatory fauna of the planet have largely gone extinct, with their memory only being preserved in museums dotted across the planet. There are seven major, astonishingly large cities here, each built to be entirely eco-friendly. The forests are largely tropical, with a single minor desert on the entire planet.",
+        },
+        { id: "lumare", name: "Lumare", type: "oceanic" },
       ],
     },
   ],

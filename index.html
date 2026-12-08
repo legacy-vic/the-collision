@@ -345,6 +345,9 @@
   /* ---------------- star systems ---------------- */
   // On the map every system is a small dot. At the deepest zoom, its notable planets fan out
   // around the primary world. Clicking a system opens the star-system view (rotating orbits) in the panel.
+  // ring-worlds (shape: "toroidal" or type "toroidal") are drawn as a ring with a hole in the middle
+  const isTorus = b => b.shape === "toroidal" || b.type === "toroidal";
+  const torus = (b, r, col) => isTorus(b) ? { style: `fill:none;stroke:${col};stroke-width:${(r * 0.55).toFixed(2)}` } : {};
   const isNotable = b => b.type !== "sun" && (b.notable ?? (b.capital || b.primary || !!b.desc || !!b.lore));
   G.systems.forEach(sys => {
     const fc = facColor(sys.faction), starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
@@ -369,7 +372,7 @@
       const [x, y] = spot(i), r = i === 0 ? 7 : 4.5, col = bodyColor(b);
       const bg = el("g", { class: "body" + (b.capital ? " capital" : "") + (i === 0 ? " primary" : ""), "data-kind": "body", "data-id": b.id, transform: `translate(${x.toFixed(1)},${y.toFixed(1)})` }, cl);
       el("circle", { class: "glow", r: r * 2.2, fill: col }, bg);
-      el("circle", { class: "core", r, fill: col }, bg);
+      el("circle", { class: "core", r, fill: col, ...torus(b, r, col) }, bg);
       if (b.type === "gasgiant") el("ellipse", { class: "pring", rx: r * 1.75, ry: r * 0.5, stroke: col, transform: "rotate(-22)" }, bg);
       if (b.capital) el("circle", { class: "ring", r: r + 3.5, stroke: fc }, bg);
       el("circle", { r: Math.max(r + 3, 9), fill: "transparent" }, bg);
@@ -398,7 +401,7 @@
       const anim = `animation-duration:${period.toFixed(1)}s;animation-delay:-${(start * period).toFixed(1)}s`;
       s += `<g class="spin" style="${anim}"><g transform="translate(${R},0)"><g class="spin rev" style="${anim}">`
         + `<g class="obody${b.capital ? " capital" : ""}${b.id === selId ? " sel" : ""}" data-kind="body" data-id="${b.id}">`
-        + `<circle class="glow" r="${r * 2}" fill="${col}"/><circle class="core" r="${r}" fill="${col}"/>`
+        + `<circle class="glow" r="${r * 2}" fill="${col}"/><circle class="core" r="${r}" fill="${col}"${Object.entries(torus(b, r, col)).map(([k, v]) => ` ${k}="${v}"`).join("")}/>`
         + (b.type === "gasgiant" ? `<ellipse class="pring" rx="${r * 1.75}" ry="${r * 0.5}" stroke="${col}" transform="rotate(-22)"/>` : "")
         + (b.capital ? `<circle class="ring" r="${r + 3.5}" stroke="${fc}"/>` : "")
         + `<circle r="${Math.max(r + 3, 9)}" fill="transparent"/>`
@@ -445,19 +448,19 @@
   //   z < ~1.4     Collision view  — the collision image, faint faction borders, no names
   //   ~1.4–3.5     Galaxy view     — image fades to the deep starfield, borders stronger, names shown
   //   ~3.5–60      Star systems    — a dot for each system (room for thousands inside a territory)
-  //   z ≥ 60       Close-up        — each system's notable planets fan out around its primary world
+  //   max zoom     Close-up        — only once you can't zoom in any further, each system's
+  //                                  notable planets fan out around its primary world
   //   max          ZOOM.max × the fitted zoom
   // image: [start fading, mostly faded]; imageFloor keeps a ghost of the collision for orientation,
   // imageGone fades that ghost out completely once you're deep inside a territory.
   const ZOOM = { names: [1.25, 1.8], image: [1.4, 5], imageFloor: 0.12, imageGone: [25, 80],
-                 systems: [3.5, 4.5], cluster: 60, max: 400 };
+                 systems: [3.5, 4.5], max: 400 };
   const view = { k: 1, x: 0, y: 0 };
   let minK = 0.2, maxK = 8;
   function fitView() {
     const k = Math.min(innerWidth / W, innerHeight / H) * 0.96;
     return { k, x: innerWidth / 2 - (W / 2) * k, y: innerHeight / 2 - (H / 2) * k };
   }
-  const clusterK = () => fitView().k * ZOOM.cluster;
   const ramp = (z, [a, b]) => Math.min(1, Math.max(0, (z - a) / (b - a)));
   const lerp = (a, b, t) => a + (b - a) * t;
   const deep = $("deep"), levelEl = $("zoomlevel");
@@ -482,7 +485,7 @@
     regionLabels.forEach(l => l.g.setAttribute("transform", `translate(${l.x},${l.y}) scale(${ls})`));
     st.setProperty("--sy", tSys.toFixed(3));
     svg.classList.toggle("no-sys", tSys < 0.4);
-    const deepNow = z >= ZOOM.cluster;
+    const deepNow = view.k >= maxK * 0.999; // fully zoomed in
     if (deepNow !== svg.classList.contains("deep")) { svg.classList.toggle("deep", deepNow); hideToast(); }
     levelEl.textContent = deepNow ? "Close-up · notable worlds" : z >= ZOOM.systems[0] ? "Star systems" : z < ZOOM.image[0] + 0.3 ? "Collision view" : "Galaxy view";
   }
@@ -559,7 +562,7 @@
     const pts = polys.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const k = Math.min(innerWidth * 0.45 / (x1 - x0), innerHeight * 0.5 / (y1 - y0));
-    return [(x0 + x1) / 2, (y0 + y1) / 2, Math.min(k, clusterK() * 0.5)];
+    return [(x0 + x1) / 2, (y0 + y1) / 2, Math.min(k, fitView().k * 30)];
   }
   function info(kind, id) {
     if (kind === "galaxy") {
@@ -727,7 +730,7 @@
   const index = [
     ...G.systems.flatMap(s => s.bodies.map(b => item("body", b, b.name, bodyColor(b), typeLabel(b) + " · " + s.name))),
     ...G.systems.map(s => item("system", s, s.name, facColor(s.faction), "Star System")),
-    ...G.sectors.map(s => item("sector", s, s.name, facColor(s.faction), "Sector")),
+    ...G.sectors.map(s => item("sector", s, s.name, facColor(s.faction), "Sector" + (fac(s.faction) ? " · " + (fac(s.faction).short || fac(s.faction).name) : ""))),
     ...(G.galaxy ? [{ kind: "galaxy", id: "galaxy", name: G.galaxy.name, note: "Galaxy", color: "#f3f5fb" }] : []),
     ...Object.entries(G.factions).map(([id, f]) => ({ kind: "faction", id, name: f.name, note: "Faction", color: f.color })),
     ...G.phenomena.map(p => item("phen", p, p.name, p.color, p.kind)),
