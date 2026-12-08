@@ -507,7 +507,7 @@
   const ZOOM = { names: [1.25, 1.8], image: [1.4, 5], imageFloor: 0.12, imageGone: [25, 80],
                  systems: [3.5, 4.5], max: 400,
                  // zoom-button steps (each ×1.8): step 5 ≈ 18.9, step 6 ≈ 34, step 7 ≈ 61
-                 capitalNames: [11, 18], allNames: [36, 58], routes: [36, 140] };
+                 capitalNames: [11, 18], allNames: [36, 58], routes: [12, 61] };
   const view = { k: 1, x: 0, y: 0 };
   let minK = 0.2, maxK = 8;
   function fitView() {
@@ -539,7 +539,7 @@
     st.setProperty("--sy", tSys.toFixed(3));
     st.setProperty("--nc", ramp(z, ZOOM.capitalNames).toFixed(3));  // capital system names: by zoom step 5
     st.setProperty("--nl", ramp(z, ZOOM.allNames).toFixed(3));      // every system name: by zoom step 7
-    const tRoutes = ramp(z, ZOOM.routes);                             // lanes and passes: fade in from step 6, clear by step 8
+    const tRoutes = ramp(z, ZOOM.routes);                             // lanes and passes: begin at step 5, fully clear by step 7
     st.setProperty("--lp", tRoutes.toFixed(3));
     svg.classList.toggle("no-routes", tRoutes < 0.1);
     svg.classList.toggle("no-sys", tSys < 0.4);
