@@ -363,12 +363,12 @@ window.GALAXY = {
     },
     {
       // a world with no known system yet: shown as a single dot under its own name.
-      // position is a placeholder inside Nexton territory: move it freely
-      id: "crothelia-sys", name: "Crothelia", x: 1254, y: 874, faction: "nexton",
+      // on Nexton's northern border with FAS, north of Criffat; it was once within FAS space (placed by the user)
+      id: "crothelia-sys", name: "Crothelia", x: 1238, y: 851, faction: "nexton",
       bodies: [
         {
           id: "crothelia", name: "Crothelia", type: "terrestrial", color: "#8a9a5b",
-          desc: "A Nexton world of ruins and oil-bearing trees, fought over in the War for Crothelia.",
+          desc: "A Nexton border world, once within FAS space, of ruins and oil-bearing trees, fought over in the War for Crothelia.",
           landmarks: [
             {
               id: "crothelian-oil-refinery",
