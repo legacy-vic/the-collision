@@ -189,7 +189,7 @@ window.GALAXY = {
             "Sentient occupancy": "Melting pot",
           },
           lore:
-            "The capital of the Federation of Allied Systems. Lothlir is an extremely docile and sterile environment. A huge juxtaposition from the rest of the territory it resides in. The predatory fauna of the planet have largely gone extinct, with their memory only being preserved in museums dotted across the planet. There are seven major, astonishingly large cities here, each built to be entirely eco-friendly. The forests are largely tropical, with a single minor desert on the entire planet.",
+            "The homeworld of the Lothlirians and a core world of the Federation of Allied Systems. Lothlir is an extremely docile and sterile environment. A huge juxtaposition from the rest of the territory it resides in. The predatory fauna of the planet have largely gone extinct, with their memory only being preserved in museums dotted across the planet. There are seven major, astonishingly large cities here, each built to be entirely eco-friendly. The forests are largely tropical, with a single minor desert on the entire planet.",
         },
         { id: "lumare", name: "Lumare", type: "oceanic" },
       ],
