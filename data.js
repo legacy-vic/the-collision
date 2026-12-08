@@ -373,6 +373,26 @@ window.GALAXY = {
         },
       ],
     },
+    {
+      // position is a placeholder on the edge of Nexton territory: move it freely
+      id: "cerulea-sys", name: "Cerulea System", x: 1243, y: 877, faction: "nexton",
+      desc: "A quiet system on the edge of Nexton space, where a blue moon keeps watch for pirates.",
+      bodies: [
+        // the star and the gas giant have no names yet
+        { id: "cerulea-giant", name: "Unnamed gas giant", type: "gasgiant", color: "#7cc47a" },
+        {
+          id: "cerulea", name: "Cerulea", type: "moon", orbits: "cerulea-giant", color: "#3fa9e0",
+          desc: "A blue-forested frontier moon: Nexton's fuel stop, relay and customs post on the edge of its space.",
+          details: {
+            "Type": "Moon",
+            "Function": "Fueling depot; Communications relay; Immigration & customs",
+            "Region": "Nexton Territory",
+            "Sentient occupancy": "Human",
+          },
+          lore: "Vibrant blue foliage covers the entirety of Cerulea's terrestrial surface. The numerous craters dotted across the surface are small and usually filled with water. Cerulea's water must be filtered as the water is poisonous to non-native organisms due to the sediments in the soil. There's an impressive array of underground biomes occupied by bioluminescent fauna. Most of which are docile and small compared to humans.\n\nSitting just on the edge of Nexton space, the Cerulea system isn't frequented often. But Nexton maintains a steady occupancy on the moon in case a band of pirates decide to have a go at any nearby inhabited planets.",
+        },
+      ],
+    },
   ],
 
   lanes: [],
