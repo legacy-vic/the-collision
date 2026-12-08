@@ -320,6 +320,36 @@ window.GALAXY = {
         },
       ],
     },
+    {
+      // position is a placeholder inside Nexton territory: move it freely
+      id: "hhhett", name: "Hhhett System", x: 1236, y: 858, faction: "nexton",
+      desc: "A sweltering Nexton frontier system, home to the failed colony world Kurmaria.",
+      bodies: [
+        { id: "hhhett-star", name: "Hhhett", type: "sun" },
+        {
+          id: "kurmaria", name: "Kurmaria", type: "terrestrial", color: "#4f9a4a",
+          desc: "A storm-lashed jungle world of dangerous natives, where Nexton's Outpost Kreegyr met a brutal end.",
+          details: {
+            "Type": "Planet",
+            "Function": "Prospective Colonization",
+            "Region": "Nexton Territory",
+            "Sentient occupancy": "Sztata; Neek; Knokth",
+          },
+          landmarks: [
+            {
+              id: "outpost-kreegyr",
+              name: "Outpost Kreegyr",
+              kind: "Former colony",
+              location: "Kurmaria (a strait between two continents)",
+              desc: "Antione Kreegyr's ill-fated domed colony, overrun by the native sztata.",
+            },
+          ],
+          lore: "Kurmaria's surface is covered in dense jungles and forests that are home to a variety of unique and dangerous species, including the neek, sztata, and knokth. The planet experiences high temperatures throughout the day, with an average of 98°F, and somewhat cooler temperatures at night, averaging around 77°F. The humidity on Kurmaria is consistently high, with an average of 74%, which is near unbearable for humankind. The planet also experiences frequent tropical storms and hurricanes, causing devastating damage to the environment and massive changes within an ecosystem.\n\nOutpost Kreegyr was a prospective colony on Kurmaria that was established prematurely by Antione Kreegyr, who had rather ambitious prospects to turn Kurmaria into a 'utopia' that could rival even the core worlds. Given the planet's conditions and native fauna, that went about as well as you would expect. The outpost was located between two continents on a strait that allowed them to construct a hydroelectric facility that provided most of the power. The middle sector consisted of a series of interconnected domes that were pressurized and climate-controlled to allow humans to survive unbothered within Kurmaria's atmosphere. The outpost itself had a population of around 500 people, who were mostly scientists, engineers, security, and support staff. They lived in cramped conditions, with limited resources and constant structural integrity failures that exposed the inhabitants to the hostile, humid environment outside. Despite this, the outpost was able to maintain productive resource extraction operations for several rotations before it was brutally attacked by the native sztata. The fate of the outpost remains a cautionary tale among the Nexton colonials. Although, most tend to look at this as a massive lapse in judgement by Antione, who refused to establish even a basic military presence on Kurmaria for the sake of not posing a threat.\n\nIn short, Kurmaria is a harsh and unforgiving environment that is not suitable for human habitation without significant developments and protection.",
+        },
+        { id: "reima", name: "Reima", type: "terrestrial" },
+        { id: "tohhma", name: "Tohhma", type: "protoplanet" },
+      ],
+    },
   ],
 
   lanes: [],
