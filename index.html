@@ -154,6 +154,13 @@
   #panel.open { transform: none; opacity: 1; pointer-events: auto; }
   #panel .t-title { font-size: 26px; }
   #panel .flavor { font-size: 15px; }
+  .sitelink { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; padding: 10px 14px; border-radius: 10px; text-decoration: none;
+    color: #fff; border: 1px solid color-mix(in srgb, var(--accent, #9fe3ff) 60%, transparent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #9fe3ff) 28%, transparent), rgba(255,255,255,.03)); transition: filter .15s, transform .15s; }
+  .sitelink:hover { filter: brightness(1.2); transform: translateY(-1px); }
+  .sitelink b { font: 600 14px/1.2 var(--serif); }
+  .sitelink small { display: block; color: #cfd4e4; font-size: 11.5px; margin-top: 2px; }
+  .sitelink .arrow { margin-left: auto; font-size: 18px; }
   #panel .lore { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: #b9c0d4; }
   #panel h4 { margin: 16px 0 6px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   #panel ul { list-style: none; margin: 0; padding: 0; }
@@ -641,7 +648,7 @@
         meta: [b.aka?.length && ["Also called", b.aka.join(", ")], s.lone ? ["System", "Not yet known"] : ["System", s.name], b.orbits && bodyById[b.orbits] && ["Orbits", bodyById[b.orbits].name], ...Object.entries(b.details || {})],
         lists: [["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
                 [s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
-        system: s.lone ? null : s, selected: b.id,
+        system: s.lone ? null : s, selected: b.id, site: b.site,
         focus: [s.x, s.y, fitView().k * 12],
       };
     }
@@ -712,7 +719,7 @@
   function showToast(d) {
     toast.style.setProperty("--accent", d.accent);
     toast.innerHTML = `<div class="kicker">${d.kicker}</div><div class="t-title">${esc(d.title)}</div>${flavorHTML(d)}${metaHTML(d.meta)}`
-      + `<div class="hint">${d.hint ?? "Click for details"}</div>`;
+      + `<div class="hint">${d.hint ?? (d.site ? `Click for details · has its own ${esc(d.site.kind || "site")}` : "Click for details")}</div>`;
     toast.classList.add("show");
   }
   function hover(e) {
@@ -744,7 +751,9 @@
     $("panel-body").innerHTML =
       `<div class="kicker" style="color:${d.accent}">${d.kicker}</div><div class="t-title">${esc(d.title)}</div>`
       + (d.system ? orrery(d.system, d.selected) : "")
-      + flavorHTML(d) + paras(d.lore)
+      + flavorHTML(d)
+      + (d.site ? `<a class="sitelink" style="--accent:${d.accent}" href="${esc(d.site.url)}" target="_blank" rel="noopener"><span><b>${esc(d.site.label)}</b><small>${esc(d.site.note || "Opens in a new tab")}</small></span><span class="arrow">↗</span></a>` : "")
+      + paras(d.lore)
       + (d.sections || []).map(sec => `<h4>${esc(sec.title)}</h4>${paras(sec.text)}`).join("")
       + metaHTML(d.meta)
       + (d.lists || []).filter(([, items]) => items.length).map(([h, items]) => `<h4>${esc(h)}</h4><ul>${items.map(it =>

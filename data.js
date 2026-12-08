@@ -170,6 +170,7 @@ window.GALAXY = {
     desert:      { label: "Desert Planet",      color: "#d6a35c", r: 4.5 },
     oceanic:     { label: "Oceanic Planet",     color: "#3f8fe0", r: 4.8 },
     planet:      { label: "Planet",             color: "#b9c3d6", r: 4.5 },  // type not known yet
+    icegiant:    { label: "Ice Giant",          color: "#8fd3e8", r: 6.5 },
     toroidal:    { label: "Toroidal Planet",    color: "#9fd3a8", r: 5.5 },  // ring-world: drawn as a ring
   },
 
@@ -597,6 +598,24 @@ window.GALAXY = {
           },
           lore: "Eidris in its natural state was an open planet predominantly covered in grasslands, savannahs and shrubs with an intricate network of tunnels beneath the planet's surface. The native species, Eidrans, would make use of these tunnels to create sprawling subterranean cities which allowed them to avoid the intense heat and dangerous predators that lived on the surface. The deposits that covered these tunnels, while worthless to the somewhat primitive Eidrans, proved valuable to Nexton upon discovery due to their malleable form and high conductivity, which would prove useful in manufacturing of electronics. Eidrans themselves were quite tribalistic in nature and extremely religious, though they lived largely in fear, blaming all the misfortunes of their dangerous planet on a malicious entity they called \"Eiz'kral\". Sure enough the collective belief manifested this entity, which has prevented the civilisation from making any major advancements.\n\nUnfortunately, not long after Nexton made initial contact the Onthrall arrived to claim the planet for their own. The conflict was vicious and between Nexton's orbital bombardments and the Onthrall's terraforming attempts quickly razed the exterior of the planet.\n\nA-Class AEGIS were deployed to attempt to stabilise the subterranean segments in a ground war once the Onthrall began to focus on breaching the cities beneath, and the battle became threefold when Eiz'kral was disturbed by the seismic activity the conflict generated, possessing an Eidran as his avatar and using it to emerge and attack both sides. The demon claimed myriad lives on both fronts, including a couple of A-Class AEGIS before it was bested by AEGIS operator Ryker Black.\n\nThe fallout from the battle was immense, with both parties abandoning the now useless planet, although Nexton salvaged what resources they could from Eidris' husk before departing. Many of the surviving and compliant Eidrans were evacuated and temporarily given refuge on a colonised moon where they might attempt to recover, with much of the able-bodied pledging allegiance to Nexton in some fashion when offered the prospect of revenge.\n\nDamaged beyond repair, Eidris' condition now seems terminal, and the future for its remaining abandoned people, who have since descended into total anarchy, extremely bleak.",
         },
+      ],
+    },
+    {
+      // southeast of FAS space, directly east of Nexton space (placed by the user)
+      id: "cez", name: "Cez System", x: 1276, y: 868,
+      desc: "Home system of Artisans, a world with an encyclopedia of its own.",
+      bodies: [
+        { id: "cez-star", name: "Cez", type: "sun" },
+        { id: "enoch", name: "Enoch", type: "terrestrial" },
+        {
+          id: "artisans", name: "Artisans", type: "terrestrial", color: "#e0b872", primary: true,
+          desc: "A world of two great continents, Athura and Icos, and of the peoples who share them.",
+          // `site` links a world to its own website: a button in its panel opens it
+          site: { url: "https://legacy-vic.github.io/artisans/index.html", label: "Open the Artisans wiki", note: "An encyclopedia of the known world", kind: "wiki" },
+        },
+        { id: "rhodia", name: "Rhodia", type: "protoplanet" },
+        { id: "adenus", name: "Adenus", type: "terrestrial" },
+        { id: "moru", name: "Moru", type: "icegiant" },
       ],
     },
   ],
