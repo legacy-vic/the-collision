@@ -15,9 +15,13 @@
    • sectors   — a named area inside a faction. Give it a `polygon` to
                  draw its border; without one it is listed but not drawn.
                  A system joins a sector with  sector: "<sector id>".
-   • systems   — star systems: a point on the map. Zoom in close and
-                 a system opens into its orbits. `bodies` are listed
-                 in order from the star outward.
+   • systems   — star systems: a dot on the map. Clicking one opens its
+                 star-system view (rotating orbits) in the side panel.
+                 `bodies` are listed in order from the star outward.
+                 At the deepest zoom, notable planets appear around the
+                 primary world. A body counts as notable if it's the capital,
+                 has `primary: true`, or has a desc/lore; force it either
+                 way with `notable: true` / `notable: false`.
    • lanes     — hyperlanes between two system ids.
    • phenomena — nebulae, storms, rifts: soft hoverable regions.
 

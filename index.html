@@ -53,26 +53,44 @@
 
   .sys, .body { cursor: pointer; }
   .glow { opacity: 0.25; transition: opacity .2s; filter: blur(4px); }
-  .sys:hover .compact .glow, .body:hover .glow { opacity: 0.6; }
+  .sys:hover .dot .glow, .body:hover .glow { opacity: 0.6; }
   .core { stroke: #04050b; stroke-width: 1.2; transition: stroke .15s; }
-  .body:hover .core, .sys .compact:hover .core { stroke: #fff; }
+  .body:hover .core, .sys .dot:hover .core { stroke: #fff; }
   .ring { fill: none; stroke-width: 1.1; }
   .pring { fill: none; stroke-width: 1.3; stroke-opacity: .8; }
   .orbit { fill: none; stroke: rgba(200, 215, 255, 0.2); stroke-width: .7; pointer-events: none; }
   .label { font: 500 12px var(--sans); fill: #dfe4f2; text-anchor: middle; paint-order: stroke; stroke: rgba(4,5,11,.85); stroke-width: 3px; pointer-events: none; }
-  .sys .compact .label { font-weight: 700; font-size: 13px; letter-spacing: .04em; }
+  .sys .dot .label { font-weight: 700; font-size: 12px; letter-spacing: .04em; }
   .body .label { font-size: 9px; fill: #c9d0e2; stroke-width: 2.5px; }
   .body.capital .label { font-weight: 700; fill: #fff; }
   .sys-title { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; fill: #aeb7cf; }
 
-  .orbits { display: none; }
-  .expanded .orbits { display: inline; }
-  .expanded .compact { display: none; }
+  .cluster { display: none; }
+  .deep .sys:not(.no-cluster) .cluster { display: inline; }
+  .deep .sys:not(.no-cluster) .dot { display: none; }
+  .tether { stroke: rgba(200, 215, 255, .25); stroke-width: .8; stroke-dasharray: 2 3; pointer-events: none; }
+  .body.primary .label { font-size: 12px; font-weight: 700; fill: #fff; }
+
+  /* star-system view in the panel */
+  .orrery { display: block; width: 100%; margin: 12px 0 2px; overflow: visible; }
+  .orrery .orbit { stroke: rgba(200, 215, 255, .18); }
+  .orrery .glow { filter: blur(5px); opacity: .35; }
+  .orrery .obody { cursor: pointer; }
+  .orrery .obody:hover .core, .orrery .obody.sel .core { stroke: #fff; stroke-width: 1.6; }
+  .orrery .obody.sel .glow { opacity: .7; }
+  .olabel { font: 500 9.5px var(--sans); fill: #d6dcea; text-anchor: middle; paint-order: stroke; stroke: rgba(8,10,20,.9); stroke-width: 3px; pointer-events: none; }
+  .obody.capital .olabel, .obody.sel .olabel { font-weight: 700; fill: #fff; }
+  .spin { animation: orbit linear infinite; transform-origin: 0 0; }
+  .spin.rev { animation-direction: reverse; }
+  .orrery:hover .spin { animation-play-state: paused; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-play-state: paused; } }
+  .orrery-hint { text-align: center; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
   .hide-sectors #l-sectors, .hide-sectors #l-sectorlabels { display: none; }
   .hide-lanes #l-lanes { display: none; }
   .hide-labels .label, .hide-labels .region-label { display: none; }
   .hide-phen #l-phen { display: none; }
-  .selected > .core, .selected .compact .core { stroke: #fff; stroke-width: 2; }
+  .selected > .core, .selected .dot .core { stroke: #fff; stroke-width: 2; }
 
   /* ---------- chrome ---------- */
   header { position: fixed; top: 22px; left: 26px; pointer-events: none; }
@@ -325,47 +343,69 @@
   if (!G.lanes.length) $("lanelegend").style.display = "none";
 
   /* ---------------- star systems ---------------- */
-  // Zoomed out: one star marker per system. Zoomed in: the system opens into its orbits.
+  // On the map every system is a small dot. At the deepest zoom, its notable planets fan out
+  // around the primary world. Clicking a system opens the star-system view (rotating orbits) in the panel.
+  const isNotable = b => b.type !== "sun" && (b.notable ?? (b.capital || b.primary || !!b.desc || !!b.lore));
   G.systems.forEach(sys => {
     const fc = facColor(sys.faction), starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
     const hasCapital = sys.bodies.some(b => b.capital);
+    sys.primary = sys.bodies.find(b => b.primary) || sys.bodies.find(b => b.capital) || sys.bodies.find(b => b.type === "terrestrial") || sys.star;
     const g = el("g", { class: "sys", "data-kind": "system", "data-id": sys.id }, $("l-systems"));
 
-    // compact marker: a small dot, as seen from the Galaxy view
-    const compact = el("g", { class: "compact" }, g);
-    el("circle", { class: "glow", r: 9, fill: starColor }, compact);
-    el("circle", { class: "core", r: hasCapital ? 4 : 3, fill: starColor }, compact);
-    el("circle", { class: "ring", r: hasCapital ? 7.5 : 6, stroke: fc, "stroke-opacity": .85 }, compact);
-    el("circle", { r: 12, fill: "transparent" }, compact);
-    sys.labelNode = el("text", { class: "label", y: 21 }, compact);
-    sys.primary = sys.bodies.find(b => b.primary) || sys.bodies.find(b => b.capital) || sys.bodies.find(b => b.type === "terrestrial") || sys.star;
+    const dot = el("g", { class: "dot" }, g);
+    el("circle", { class: "glow", r: 7, fill: starColor }, dot);
+    el("circle", { class: "core", r: hasCapital ? 3.2 : 2.4, fill: starColor }, dot);
+    el("circle", { class: "ring", r: hasCapital ? 6 : 4.8, stroke: fc, "stroke-opacity": .85 }, dot);
+    el("circle", { r: 10, fill: "transparent" }, dot);
+    sys.labelNode = el("text", { class: "label", y: 17 }, dot);
 
-    const orbits = el("g", { class: "orbits", transform: "scale(1.6)" }, g);
-    const planets = sys.bodies.filter(b => b !== sys.star);
-    const ringR = i => 24 + i * 15;
-    planets.forEach((b, i) => el("circle", { class: "orbit", r: ringR(i) }, orbits));
-    if (sys.star) {
-      const sg = el("g", { class: "body sun", "data-kind": "body", "data-id": sys.star.id }, orbits);
-      el("circle", { class: "glow", r: 20, fill: starColor }, sg);
-      el("circle", { class: "core", r: (BT.sun || {}).r || 8, fill: starColor }, sg);
-      sys.star.node = sg;
-    }
-    planets.forEach((b, i) => {
-      const R = ringR(i), a = b.angle != null ? b.angle * Math.PI / 180 : hashAngle(b.id);
-      const r = (BT[b.type] || {}).r || 4, col = bodyColor(b);
-      const bg = el("g", { class: "body " + (b.type || "") + (b.capital ? " capital" : ""), "data-kind": "body", "data-id": b.id,
-                           transform: `translate(${(Math.cos(a) * R).toFixed(2)},${(Math.sin(a) * R).toFixed(2)})` }, orbits);
+    // notable planets, clustered around the primary world (deepest zoom only)
+    const notable = [sys.primary, ...sys.bodies.filter(b => isNotable(b) && b !== sys.primary)].filter(b => b && b.type !== "sun");
+    if (!notable.length) g.classList.add("no-cluster");
+    const cl = el("g", { class: "cluster" }, g);
+    const spot = i => { if (i === 0) return [0, 0]; const a = (-90 + (i - 1) * 360 / (notable.length - 1)) * Math.PI / 180; return [Math.cos(a) * 46, Math.sin(a) * 46]; };
+    notable.forEach((b, i) => { if (i) { const [x, y] = spot(i); el("line", { class: "tether", x1: 0, y1: 0, x2: x, y2: y }, cl); } });
+    notable.forEach((b, i) => {
+      const [x, y] = spot(i), r = i === 0 ? 7 : 4.5, col = bodyColor(b);
+      const bg = el("g", { class: "body" + (b.capital ? " capital" : "") + (i === 0 ? " primary" : ""), "data-kind": "body", "data-id": b.id, transform: `translate(${x.toFixed(1)},${y.toFixed(1)})` }, cl);
       el("circle", { class: "glow", r: r * 2.2, fill: col }, bg);
       el("circle", { class: "core", r, fill: col }, bg);
       if (b.type === "gasgiant") el("ellipse", { class: "pring", rx: r * 1.75, ry: r * 0.5, stroke: col, transform: "rotate(-22)" }, bg);
       if (b.capital) el("circle", { class: "ring", r: r + 3.5, stroke: fc }, bg);
-      el("circle", { r: Math.max(r + 3, 7), fill: "transparent" }, bg);
-      el("text", { class: "label", y: r + 11 }, bg).textContent = b.name;
+      el("circle", { r: Math.max(r + 3, 9), fill: "transparent" }, bg);
+      el("text", { class: "label", y: r + 13 }, bg).textContent = b.name;
       b.node = bg;
     });
-    el("text", { class: "label sys-title", y: -(ringR(Math.max(planets.length - 1, 0)) + 12) }, orbits).textContent = sys.name;
+    if (notable.length) el("text", { class: "label sys-title", y: notable.length > 1 ? -64 : -20 }, cl).textContent = sys.name;
     sys.node = g;
   });
+
+  /* ---------------- star-system view (shown in the panel) ---------------- */
+  // Orbits turn slowly; outer planets take longer, roughly like real orbits. Hover pauses the motion.
+  function orrery(sys, selId) {
+    const planets = sys.bodies.filter(b => b !== sys.star), n = planets.length;
+    const minR = 34, maxR = 132, step = n > 1 ? (maxR - minR) / (n - 1) : 0;
+    const f = fac(sys.faction), fc = f ? f.color : UNCLAIMED;
+    const starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
+    let s = `<svg class="orrery" viewBox="-150 -150 300 300" role="img" aria-label="${esc(sys.name)} orbits">`;
+    planets.forEach((b, i) => { s += `<circle class="orbit" r="${minR + i * step}"/>`; });
+    if (sys.star) s += `<g class="obody sun${sys.star.id === selId ? " sel" : ""}" data-kind="body" data-id="${sys.star.id}">`
+      + `<circle class="glow" r="22" fill="${starColor}"/><circle class="core" r="10" fill="${starColor}"/><circle r="14" fill="transparent"/>`
+      + `<text class="olabel" y="26">${esc(sys.star.name)}</text></g>`;
+    planets.forEach((b, i) => {
+      const R = minR + i * step, period = 14 * Math.pow(R / minR, 1.5), start = hashAngle(b.id) / (Math.PI * 2);
+      const r = Math.min(((BT[b.type] || {}).r || 4) * 1.1, 8), col = bodyColor(b);
+      const anim = `animation-duration:${period.toFixed(1)}s;animation-delay:-${(start * period).toFixed(1)}s`;
+      s += `<g class="spin" style="${anim}"><g transform="translate(${R},0)"><g class="spin rev" style="${anim}">`
+        + `<g class="obody${b.capital ? " capital" : ""}${b.id === selId ? " sel" : ""}" data-kind="body" data-id="${b.id}">`
+        + `<circle class="glow" r="${r * 2}" fill="${col}"/><circle class="core" r="${r}" fill="${col}"/>`
+        + (b.type === "gasgiant" ? `<ellipse class="pring" rx="${r * 1.75}" ry="${r * 0.5}" stroke="${col}" transform="rotate(-22)"/>` : "")
+        + (b.capital ? `<circle class="ring" r="${r + 3.5}" stroke="${fc}"/>` : "")
+        + `<circle r="${Math.max(r + 3, 9)}" fill="transparent"/>`
+        + `<text class="olabel" y="${r + 12}">${esc(b.name)}</text></g></g></g></g>`;
+    });
+    return s + `</svg><div class="orrery-hint">Hover to pause · click a world for details</div>`;
+  }
 
   /* ---------------- system label mode: system name or primary world ---------------- */
   let nameMode = localStorage.getItem("nameMode") || "system";
@@ -402,31 +442,34 @@
 
   /* ---------------- view: pan & zoom ---------------- */
   // Zoom levels, measured as z = zoom ÷ the zoom that fits the whole collision on screen:
-  //   z < ~1.4   Collision view   — the collision image, faint faction borders, no names
-  //   ~1.4–2.6   Galaxy view      — image fades to the deep starfield, borders stronger, names shown
-  //   ~2.6–6     Systems          — small dots for each star system
-  //   z ≥ 6      Orbit view       — each system opens into its orbits
-  // image: [start fading, fully faded]; imageFloor keeps a ghost of the collision for orientation (0 = gone)
-  const ZOOM = { names: [1.25, 1.8], image: [1.4, 5], imageFloor: 0.12, systems: [3.5, 4.5], expand: 10 };
+  //   z < ~1.4     Collision view  — the collision image, faint faction borders, no names
+  //   ~1.4–3.5     Galaxy view     — image fades to the deep starfield, borders stronger, names shown
+  //   ~3.5–60      Star systems    — a dot for each system (room for thousands inside a territory)
+  //   z ≥ 60       Close-up        — each system's notable planets fan out around its primary world
+  //   max          ZOOM.max × the fitted zoom
+  // image: [start fading, mostly faded]; imageFloor keeps a ghost of the collision for orientation,
+  // imageGone fades that ghost out completely once you're deep inside a territory.
+  const ZOOM = { names: [1.25, 1.8], image: [1.4, 5], imageFloor: 0.12, imageGone: [25, 80],
+                 systems: [3.5, 4.5], cluster: 60, max: 400 };
   const view = { k: 1, x: 0, y: 0 };
   let minK = 0.2, maxK = 8;
   function fitView() {
     const k = Math.min(innerWidth / W, innerHeight / H) * 0.96;
     return { k, x: innerWidth / 2 - (W / 2) * k, y: innerHeight / 2 - (H / 2) * k };
   }
-  const expandK = () => fitView().k * ZOOM.expand;
+  const clusterK = () => fitView().k * ZOOM.cluster;
   const ramp = (z, [a, b]) => Math.min(1, Math.max(0, (z - a) / (b - a)));
   const lerp = (a, b, t) => a + (b - a) * t;
   const deep = $("deep"), levelEl = $("zoomlevel");
   function apply() {
     world.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
-    const s = 1 / Math.pow(view.k, 0.72); // markers grow gently as you zoom in
+    const z = view.k / fitView().k;
+    const s = Math.min(1.35, Math.max(0.85, Math.pow(z / 4, 0.12))) / view.k; // dots stay about the same size on screen
     G.systems.forEach(sys => sys.node.setAttribute("transform", `translate(${sys.x},${sys.y}) scale(${s})`));
 
-    const z = view.k / fitView().k;
     const tImg = ramp(z, ZOOM.image), tNames = ramp(z, ZOOM.names), tSys = ramp(z, ZOOM.systems);
-    const tDeepIn = ramp(z, [ZOOM.expand * 0.8, ZOOM.expand * 1.4]); // borders soften again inside a system
-    img.style.opacity = lerp(1, ZOOM.imageFloor, tImg);
+    const tDeepIn = ramp(z, [30, 150]); // borders soften once you're deep inside a territory
+    img.style.opacity = lerp(1, ZOOM.imageFloor, tImg) * (1 - ramp(z, ZOOM.imageGone));
     deep.style.opacity = tImg;
     deep.style.backgroundPosition = `${view.x * 0.15}px ${view.y * 0.15}px`;
     const st = svg.style;
@@ -439,9 +482,9 @@
     regionLabels.forEach(l => l.g.setAttribute("transform", `translate(${l.x},${l.y}) scale(${ls})`));
     st.setProperty("--sy", tSys.toFixed(3));
     svg.classList.toggle("no-sys", tSys < 0.4);
-    const exp = z >= ZOOM.expand;
-    if (exp !== svg.classList.contains("expanded")) { svg.classList.toggle("expanded", exp); hideToast(); }
-    levelEl.textContent = exp ? "Orbit view" : z < ZOOM.image[0] + 0.3 ? "Collision view" : "Galaxy view";
+    const deepNow = z >= ZOOM.cluster;
+    if (deepNow !== svg.classList.contains("deep")) { svg.classList.toggle("deep", deepNow); hideToast(); }
+    levelEl.textContent = deepNow ? "Close-up · notable worlds" : z >= ZOOM.systems[0] ? "Star systems" : z < ZOOM.image[0] + 0.3 ? "Collision view" : "Galaxy view";
   }
   function zoomAt(sx, sy, f) {
     const k2 = Math.min(maxK, Math.max(minK, view.k * f)); f = k2 / view.k;
@@ -462,9 +505,9 @@
     const offset = $("panel").classList.contains("open") && innerWidth > 760 ? 180 : 0;
     flyTo({ k, x: (innerWidth / 2 - offset) - wx * k, y: innerHeight / 2 - wy * k });
   }
-  Object.assign(view, fitView()); minK = view.k * 0.6; maxK = view.k * 24; apply();
+  Object.assign(view, fitView()); minK = view.k * 0.6; maxK = view.k * ZOOM.max; apply();
 
-  svg.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+  svg.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0022)); }, { passive: false });
   let drag = null;
   const pointers = new Map();
   svg.addEventListener("pointerdown", e => {
@@ -492,7 +535,11 @@
     pointers.delete(e.pointerId);
     if (drag && !drag.moved && e.type === "pointerup") {
       const t = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-kind]");
-      if (t) select(t.dataset.kind, t.dataset.id, t.dataset.kind === "system"); else closePanel();
+      // Clicking away from the panel closes it. Territories and the galaxy fill the background when zoomed
+      // in, so while the panel is open a click on them counts as "away"; with it closed they open as usual.
+      const isRegion = t && ["galaxy", "faction", "sector"].includes(t.dataset.kind);
+      if (!t || (isRegion && panel.classList.contains("open"))) closePanel();
+      else select(t.dataset.kind, t.dataset.id, false);
     }
     if (!pointers.size) { drag = null; svg.classList.remove("dragging"); }
   };
@@ -500,8 +547,8 @@
   svg.addEventListener("pointercancel", endDrag);
   svg.addEventListener("pointerleave", hideToast);
 
-  $("zin").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.5);
-  $("zout").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.5);
+  $("zin").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.8);
+  $("zout").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.8);
   $("reset").onclick = () => { closePanel(); flyTo(fitView()); };
   addEventListener("resize", () => { paintStars(); apply(); });
 
@@ -512,7 +559,7 @@
     const pts = polys.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const k = Math.min(innerWidth * 0.45 / (x1 - x0), innerHeight * 0.5 / (y1 - y0));
-    return [(x0 + x1) / 2, (y0 + y1) / 2, Math.min(k, expandK() * 0.9)];
+    return [(x0 + x1) / 2, (y0 + y1) / 2, Math.min(k, clusterK() * 0.5)];
   }
   function info(kind, id) {
     if (kind === "galaxy") {
@@ -531,8 +578,8 @@
         kicker: `${esc(typeLabel(b))}${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
         meta: [["System", s.name], ...Object.entries(b.details || {})],
         lists: [[s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
-        back: { kind: "system", id: s.id, name: s.name },
-        focus: [s.x, s.y, expandK() * 1.25],
+        system: s, selected: b.id,
+        focus: [s.x, s.y, fitView().k * 12],
       };
     }
     if (kind === "system") {
@@ -543,8 +590,9 @@
         meta: [s.sector && ["Sector", s.sector.name], ["Bodies", s.bodies.length], s.lanes.length && ["Lanes", s.lanes.length]],
         lists: [["Bodies", s.bodies.map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))],
                 ["Connections", s.lanes.map(l => { const o = l.A === s ? l.B : l.A; return item("system", o, o.name, facColor(o.faction), (G.laneTypes[l.type] || {}).label); })]],
-        hint: svg.classList.contains("expanded") ? "" : "Click to zoom in",
-        focus: [s.x, s.y, expandK() * 1.25],
+        hint: "Click to open the system view",
+        system: s,
+        focus: [s.x, s.y, fitView().k * 12],
       };
     }
     if (kind === "sector") {
@@ -623,10 +671,11 @@
     const d = info(kind, id);
     hideToast();
     selectedNode?.classList.remove("selected");
-    selectedNode = kind === "system" ? sysById[id].node : kind === "body" ? bodyById[id].node : null;
+    selectedNode = kind === "system" ? sysById[id].node : kind === "body" ? (bodyById[id].node || bodyById[id].system.node) : null;
     selectedNode?.classList.add("selected");
     $("panel-body").innerHTML =
       `<div class="kicker" style="color:${d.accent}">${d.kicker}</div><div class="t-title">${esc(d.title)}</div>`
+      + (d.system ? orrery(d.system, d.selected) : "")
       + flavorHTML(d) + paras(d.lore) + metaHTML(d.meta)
       + (d.lists || []).filter(([, items]) => items.length).map(([h, items]) => `<h4>${esc(h)}</h4><ul>${items.map(it =>
           `<li><a data-go="${it.kind}:${it.id}"><span class="sw" style="color:${it.color};background:${it.color}"></span>${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}</a></li>`).join("")}</ul>`).join("");
@@ -636,7 +685,12 @@
   }
   function closePanel() { panel.classList.remove("open"); selectedNode?.classList.remove("selected"); selectedNode = null; }
   $("close").onclick = closePanel;
-  panel.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { const [k, id] = a.dataset.go.split(":"); select(k, id); } });
+  panel.addEventListener("click", e => {
+    const a = e.target.closest("[data-go]"); if (a) { const [k, id] = a.dataset.go.split(":"); select(k, id); return; }
+    const o = e.target.closest(".orrery [data-kind]"); if (o) select(o.dataset.kind, o.dataset.id, false);
+  });
+  panel.addEventListener("pointermove", e => { if (e.target.closest(".orrery")) hover(e); else hideToast(); });
+  panel.addEventListener("pointerleave", hideToast);
   addEventListener("keydown", e => { if (e.key === "Escape") { closePanel(); $("q").blur(); } });
 
   /* ---------------- legend ---------------- */
