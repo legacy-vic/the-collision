@@ -65,7 +65,11 @@
   .pring { fill: none; stroke-width: 1.3; stroke-opacity: .8; }
   .orbit { fill: none; stroke: rgba(200, 215, 255, 0.2); stroke-width: .7; pointer-events: none; }
   .label { font: 500 12px var(--sans); fill: #dfe4f2; text-anchor: middle; paint-order: stroke; stroke: rgba(4,5,11,.85); stroke-width: 3px; pointer-events: none; }
-  .sys .dot .label { font-weight: 700; font-size: 12px; letter-spacing: .04em; }
+  .sys .dot .label { font-weight: 700; font-size: 12px; letter-spacing: .04em; opacity: var(--nl, 1); transition: opacity .15s; }
+  .sys.cap .dot .label { opacity: var(--nc, 1); }                 /* faction capitals are named first */
+  .sys:hover .dot .label, .sys.selected .dot .label { opacity: 1; } /* a hovered or selected system always shows its name */
+  #l-lanes, #l-phen { opacity: var(--lp, 1); }                     /* lanes and passes fade in deep in a territory */
+  .no-routes #l-lanes, .no-routes #l-phen { pointer-events: none; }
   .body .label { font-size: 9px; fill: #c9d0e2; stroke-width: 2.5px; }
   .body.capital .label { font-weight: 700; fill: #fff; }
   .sys-title { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; fill: #aeb7cf; }
@@ -386,7 +390,7 @@
     const worlds = sys.bodies.filter(b => b.type !== "sun");
     sys.primary = worlds.find(b => b.primary) || worlds.find(b => b.capital) || worlds.find(b => b.desc || b.lore)
       || worlds.find(b => b.type === "terrestrial") || worlds[0] || sys.star;
-    const g = el("g", { class: "sys", "data-kind": "system", "data-id": sys.id }, $("l-systems"));
+    const g = el("g", { class: "sys" + (hasCapital ? " cap" : ""), "data-kind": "system", "data-id": sys.id }, $("l-systems"));
 
     const dot = el("g", { class: "dot" }, g);
     el("circle", { class: "glow", r: 7, fill: starColor }, dot);
@@ -501,7 +505,9 @@
   // image: [start fading, mostly faded]; imageFloor keeps a ghost of the collision for orientation,
   // imageGone fades that ghost out completely once you're deep inside a territory.
   const ZOOM = { names: [1.25, 1.8], image: [1.4, 5], imageFloor: 0.12, imageGone: [25, 80],
-                 systems: [3.5, 4.5], max: 400 };
+                 systems: [3.5, 4.5], max: 400,
+                 // zoom-button steps (each ×1.8): step 5 ≈ 18.9, step 6 ≈ 34, step 7 ≈ 61
+                 capitalNames: [11, 18], allNames: [36, 58], routes: [36, 140] };
   const view = { k: 1, x: 0, y: 0 };
   let minK = 0.2, maxK = 8;
   function fitView() {
@@ -531,6 +537,11 @@
     const ls = 1 / view.k; // region labels stay the same size on screen
     regionLabels.forEach(l => l.g.setAttribute("transform", `translate(${l.x},${l.y}) scale(${ls})`));
     st.setProperty("--sy", tSys.toFixed(3));
+    st.setProperty("--nc", ramp(z, ZOOM.capitalNames).toFixed(3));  // capital system names: by zoom step 5
+    st.setProperty("--nl", ramp(z, ZOOM.allNames).toFixed(3));      // every system name: by zoom step 7
+    const tRoutes = ramp(z, ZOOM.routes);                             // lanes and passes: fade in from step 6, clear by step 8
+    st.setProperty("--lp", tRoutes.toFixed(3));
+    svg.classList.toggle("no-routes", tRoutes < 0.1);
     svg.classList.toggle("no-sys", tSys < 0.4);
     const deepNow = view.k >= maxK * 0.999; // fully zoomed in
     if (deepNow !== svg.classList.contains("deep")) { svg.classList.toggle("deep", deepNow); hideToast(); }
