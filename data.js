@@ -4,12 +4,17 @@
    ----------------------------------------------------------------
    The map is 2000 x 1251: the pixels of the collision image.
 
+   • galaxy    — the Celta Galaxy's border, as a list of [x, y] points.
    • factions  — `desc` is the short line shown in the hover toast,
                  `lore` is the full text shown when you click.
                  Separate paragraphs with a blank line (\n\n).
-   • sectors   — a named territory. Place its `seed` (center) and
-                 `reach` (how far it spreads). Neighbouring sectors
-                 split the space between them automatically.
+                 `territory` is the border as [x, y] points (or a list
+                 of such lists, for a faction with several regions).
+                 `short` is used as the label. `labelAt: [x, y]` moves it;
+                 `labelOffset: [dx, dy]` nudges it by screen pixels.
+   • sectors   — a named area inside a faction. Give it a `polygon` to
+                 draw its border; without one it is listed but not drawn.
+                 A system joins a sector with  sector: "<sector id>".
    • systems   — star systems: a point on the map. Zoom in close and
                  a system opens into its orbits. `bodies` are listed
                  in order from the star outward.
@@ -23,7 +28,7 @@
    ================================================================ */
 
 window.GALAXY = {
-  name: "The Celta Galaxy",
+  name: "The Collision",
   subtitle: "Collision Course",
   // The map's coordinates are pixel positions on the collision image (2000 x 1251).
   // Open assets/collision.webp in any image editor and read x/y off the cursor.
@@ -32,10 +37,43 @@ window.GALAXY = {
   mapHeight: 1251,
   lightYearsPerUnit: 6,
 
+  // The Celta Galaxy's border, traced from your territory sketch (white outline).
+  galaxy: {
+    name: "Celta Galaxy",
+    desc: "The galaxy where Nexton has risen to prominence.",
+    labelAt: [1380, 700],
+    border: [
+      [846,859], [847,846], [852,832], [860,819], [871,808], [884,800], [899,795], [914,790],
+      [929,786], [944,782], [959,779], [974,775], [989,772], [1004,768], [1019,764], [1034,760],
+      [1049,756], [1063,751], [1077,745], [1091,738], [1103,730], [1116,722], [1130,714], [1145,707],
+      [1160,701], [1175,695], [1190,690], [1205,684], [1220,678], [1235,672], [1250,668], [1265,665],
+      [1280,663], [1295,659], [1310,653], [1324,647], [1339,641], [1353,634], [1368,628], [1383,622],
+      [1398,616], [1413,609], [1428,602], [1441,594], [1451,585], [1461,577], [1473,569], [1487,563],
+      [1502,558], [1517,555], [1532,554], [1547,553], [1562,555], [1575,561], [1584,572], [1589,586],
+      [1591,601], [1589,616], [1586,631], [1581,646], [1574,661], [1568,676], [1562,691], [1557,706],
+      [1552,721], [1547,736], [1542,751], [1535,766], [1527,780], [1517,794], [1507,806], [1498,817],
+      [1488,828], [1477,837], [1465,846], [1453,855], [1440,865], [1427,875], [1414,884], [1401,894],
+      [1388,903], [1374,912], [1360,920], [1345,927], [1330,933], [1315,939], [1300,945], [1285,950],
+      [1270,954], [1255,958], [1240,961], [1225,964], [1210,966], [1195,969], [1180,972], [1165,974],
+      [1150,977], [1135,980], [1120,983], [1105,986], [1090,987], [1075,988], [1060,988], [1045,987],
+      [1030,985], [1015,982], [1000,979], [985,975], [970,972], [955,968], [940,965], [925,960],
+      [910,955], [895,947], [882,939], [870,928], [861,915], [855,901], [851,886], [848,873]
+    ],
+  },
+
   factions: {
     nexton: {
       name: "Nexton",
       color: "#4f9dff",
+      labelOffset: [-50, 6],  // name sits this many screen pixels left of the territory's centre
+      // traced from your territory sketch (blue outline)
+      territory: [
+        [1229,860], [1228,858], [1229,856], [1231,854], [1233,852], [1235,851], [1238,851],
+        [1241,852], [1244,854], [1246,855], [1249,856], [1251,858], [1254,859], [1256,861],
+        [1257,863], [1259,865], [1260,867], [1260,870], [1260,873], [1258,875], [1257,877],
+        [1254,878], [1252,879], [1249,880], [1246,880], [1243,880], [1241,879], [1240,877],
+        [1238,875], [1237,873], [1235,871], [1234,869], [1232,867], [1231,865], [1230,863]
+      ],
       desc: "A corporate nation risen to dominance in the Celta galaxy, driven by an endless quest for power and profit.",
       lore:
         "A formidable intergalactic nation that has risen to prominence within the Celta galaxy. With its uniquely corporate structure and seemingly endless quest for power and profit, Nexton has become a dominant force, wielding significant influence over its territories and beyond.\n\n" +
@@ -43,7 +81,18 @@ window.GALAXY = {
         "Nexton's economy is dominant within the Celta galaxy. Its industrial and manufacturing branches produce a vast array of goods, ranging from advanced weaponry and vehicles to consumer-focused products such as electronics, body modifications, and luxury items. The company's constant expansion leads to the construction of factories and plantations wherever needed, further fueling its economic growth.\n\n" +
         "Nexton maintains diplomatic relationships with other large factions and nations within The Collision. While publicly promoting diplomacy and peaceful resolutions, Nexton is willing to take any means necessary to achieve its goals, even at the cost of lives, in situations outside of the public eye. Nexton's reputation as a corporate powerhouse and its daunting military force keep rival powers at bay.",
     },
-    fas:       { name: "Federation of Allied Systems", color: "#e8b04b", pending: true },
+    fas: {
+      name: "Federation of Allied Systems", short: "FAS", color: "#e8b04b", pending: true,
+      labelOffset: [0, -24],  // name sits this many screen pixels above the territory's centre
+      // traced from your territory sketch (orange outline)
+      territory: [
+        [1221,841], [1221,836], [1224,832], [1228,829], [1232,827], [1236,824], [1240,820],
+        [1244,817], [1249,815], [1255,814], [1261,813], [1267,813], [1273,812], [1279,813],
+        [1284,815], [1287,819], [1287,825], [1287,831], [1287,836], [1288,842], [1288,847],
+        [1285,852], [1281,856], [1276,859], [1271,860], [1266,860], [1261,858], [1256,856],
+        [1251,853], [1245,851], [1239,850], [1233,849], [1228,848], [1223,845]
+      ],
+    },
     automaton: { name: "Automaton Empire",             color: "#e0566b", pending: true },
     fpc:       { name: "Free Planet Collective",       color: "#5fd38d", pending: true },
     onthrall:  { name: "Onthrall Hive",                color: "#a77bf3", pending: true },
@@ -66,14 +115,14 @@ window.GALAXY = {
   sectors: [
     {
       id: "nexton-core", name: "Core World Sector", faction: "nexton",
-      seed: [640, 560], reach: 200,   // placeholder until the canon territory map
+      // no drawn border yet; add  polygon: [[x,y], ...]  to draw one
       desc: "The heart of Nexton territory, home to its core worlds Patria, Nerum and Mirfair.",
     },
   ],
 
   systems: [
     {
-      id: "intima", name: "Intima System", x: 640, y: 560, faction: "nexton",
+      id: "intima", name: "Intima System", x: 1245, y: 867, faction: "nexton", sector: "nexton-core",
       desc: "Home system of Nexton and its three core worlds.",
       bodies: [
         { id: "intima-star", name: "Intima", type: "sun" },

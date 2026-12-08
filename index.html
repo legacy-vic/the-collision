@@ -27,11 +27,20 @@
 
   /* ---------- map elements ---------- */
   /* --sf / --ss / --sl are set from the zoom level in apply() */
-  .sector path { stroke-width: 1.2; vector-effect: non-scaling-stroke; fill-opacity: var(--sf, .1); stroke-opacity: var(--ss, .5); transition: fill-opacity .2s, stroke-opacity .2s; }
-  .sector:hover path, .sector.hl path { fill-opacity: calc(var(--sf, .1) + .1); stroke-opacity: calc(var(--ss, .5) + .3); }
-  .sector.dim path { fill-opacity: 0.02; stroke-opacity: 0.1; }
-  #l-sectorlabels { opacity: var(--sl, 1); }
-  .sector-label { font: 600 22px var(--sans); letter-spacing: 0.3em; text-transform: uppercase; text-anchor: middle; pointer-events: none; fill-opacity: 0.6; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 4px; }
+  .region path { vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill-opacity .2s, stroke-opacity .2s; }
+  .territory path, .sector path { stroke-width: 1.6; fill-opacity: var(--sf, .1); stroke-opacity: var(--ss, .5); }
+  .sector path { stroke-dasharray: 4 3; stroke-width: 1.1; }
+  .territory:hover path, .sector:hover path, .region.hl path { fill-opacity: calc(var(--sf, .1) + .15); stroke-opacity: 1; }
+  .region.dim path { fill-opacity: 0.02; stroke-opacity: 0.1; }
+  .galaxy path { fill: #fff; stroke: #fff; stroke-width: 1.3; stroke-dasharray: 7 5; fill-opacity: var(--gf, .02); stroke-opacity: var(--gs, .45); }
+  .galaxy:hover path { fill-opacity: calc(var(--gf, .02) + .04); stroke-opacity: .85; }
+  #l-sectorlabels { pointer-events: none; }
+  .region-label text { font: 700 11px var(--sans); letter-spacing: .26em; text-transform: uppercase; text-anchor: middle; dominant-baseline: middle;
+                       paint-order: stroke; stroke: rgba(0,0,0,.7); stroke-width: 3.5px; }
+  .territory-label, .sector-label { opacity: var(--sl, 1); }
+  .sector-label text { font-size: 9.5px; font-weight: 600; letter-spacing: .2em; }
+  .galaxy-label { opacity: var(--gl, 1); }
+  .galaxy-label text { font-size: 12px; font-weight: 600; letter-spacing: .5em; fill-opacity: .85; }
   #l-systems { opacity: var(--sy, 1); }
   .no-sys #l-systems { pointer-events: none; }
 
@@ -61,7 +70,7 @@
   .expanded .compact { display: none; }
   .hide-sectors #l-sectors, .hide-sectors #l-sectorlabels { display: none; }
   .hide-lanes #l-lanes { display: none; }
-  .hide-labels .label, .hide-labels .sector-label { display: none; }
+  .hide-labels .label, .hide-labels .region-label { display: none; }
   .hide-phen #l-phen { display: none; }
   .selected > .core, .selected .compact .core { stroke: #fff; stroke-width: 2; }
 
@@ -226,30 +235,47 @@
   const bodyColor = b => b.color || (BT[b.type] || {}).color || "#cfd6e6";
   const typeLabel = b => (BT[b.type] || {}).label || b.type || "Body";
 
-  /* ---------------- sectors: Voronoi cells, limited to each sector's reach ---------------- */
-  function clipHalf(poly, f) { // keep where f(p) <= 0
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
-      if (fp <= 0) out.push(p);
-      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
-    }
-    return out;
-  }
-  const circlePoly = (cx, cy, r, n = 120) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  /* ---------------- regions: galaxy border, faction territories, sectors ---------------- */
+  // All are hand-drawn polygons in map coordinates (pixels of the collision image).
   const inPoly = (x, y, poly) => { let inside = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; };
+  const centroid = poly => { let A = 0, cx = 0, cy = 0; poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr; }); return [cx / (3 * A), cy / (3 * A)]; };
+  const pathD = polys => polys.map(poly => "M" + poly.map(p => p[0] + "," + p[1]).join("L") + "Z").join(" ");
+  const regionLabels = []; // screen-constant labels, re-scaled in apply()
+  // `off` nudges the label by screen pixels, so it keeps the same spacing at any zoom
+  function addLabel(text, at, color, cls, off = [0, 0]) {
+    const g = el("g", { class: "region-label " + cls }, $("l-sectorlabels"));
+    el("text", { fill: color, x: off[0], y: off[1] }, g).textContent = text;
+    regionLabels.push({ g, x: at[0], y: at[1] });
+  }
+  const regionsByFaction = {};
+
+  if (G.galaxy?.border) {
+    const g = el("g", { class: "region galaxy", "data-kind": "galaxy", "data-id": "galaxy" }, $("l-sectors"));
+    el("path", { d: pathD([G.galaxy.border]) }, g);
+    addLabel(G.galaxy.name, G.galaxy.labelAt || centroid(G.galaxy.border), "#f3f5fb", "galaxy-label");
+  }
+
+  for (const [id, f] of Object.entries(G.factions)) {
+    const polys = f.territory ? (Array.isArray(f.territory[0][0]) ? f.territory : [f.territory]) : [];
+    regionsByFaction[id] = [];
+    if (!polys.length) continue;
+    const g = el("g", { class: "region territory", "data-kind": "faction", "data-id": id }, $("l-sectors"));
+    el("path", { d: pathD(polys), fill: f.color, stroke: f.color }, g);
+    regionsByFaction[id].push(g);
+    f.polys = polys;
+    addLabel(f.short || f.name, f.labelAt || centroid(polys[0]), f.color, "territory-label", f.labelOffset);
+  }
+
   const secById = {};
   G.sectors.forEach(s => {
     secById[s.id] = s; s.systems = [];
-    let poly = [[0, 0], [W, 0], [W, H], [0, H]];
-    G.sectors.forEach(o => {
-      if (o === s) return;
-      const nx = o.seed[0] - s.seed[0], ny = o.seed[1] - s.seed[1], mx = (s.seed[0] + o.seed[0]) / 2, my = (s.seed[1] + o.seed[1]) / 2;
-      poly = clipHalf(poly, p => (p[0] - mx) * nx + (p[1] - my) * ny);
-    });
-    const reach = s.reach || 260;
-    for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a); poly = clipHalf(poly, p => (p[0] - s.seed[0]) * ux + (p[1] - s.seed[1]) * uy - reach); }
-    s.poly = poly;
+    if (!s.polygon) return; // a sector without a drawn shape is still listed, just not drawn
+    const color = facColor(s.faction);
+    const g = el("g", { class: "region sector", "data-kind": "sector", "data-id": s.id }, $("l-sectors"));
+    el("path", { d: pathD([s.polygon]), fill: color, stroke: color }, g);
+    regionsByFaction[s.faction]?.push(g);
+    [s.cx, s.cy] = s.labelAt || centroid(s.polygon);
+    addLabel(s.name, [s.cx, s.cy], color, "sector-label", s.labelOffset);
   });
 
   /* ---------------- index systems & bodies ---------------- */
@@ -258,9 +284,11 @@
     sysById[sys.id] = sys;
     sys.bodies = sys.bodies || [];
     sys.lanes = [];
-    sys.sector = G.sectors.find(s => inPoly(sys.x, sys.y, s.poly)) || null;
+    sys.sector = (sys.sector && secById[sys.sector]) || G.sectors.find(s => s.polygon && inPoly(sys.x, sys.y, s.polygon)) || null;
     sys.sector?.systems.push(sys);
-    sys.faction = sys.faction || sys.sector?.faction || null;
+    sys.faction = sys.faction
+      || Object.keys(G.factions).find(id => (G.factions[id].polys || []).some(p => inPoly(sys.x, sys.y, p)))
+      || sys.sector?.faction || null;
     sys.star = sys.bodies.find(b => b.type === "sun");
     sys.bodies.forEach(b => { bodyById[b.id] = b; b.system = sys; b.faction = b.faction || sys.faction; });
   });
@@ -269,20 +297,6 @@
     if (!l.A || !l.B) { console.warn("Lane references unknown system:", l); return; }
     l.A.lanes.push(l); l.B.lanes.push(l);
     l.ly = Math.round(Math.hypot(l.A.x - l.B.x, l.A.y - l.B.y) * (G.lightYearsPerUnit || 1));
-  });
-
-  /* ---------------- draw sectors ---------------- */
-  G.sectors.forEach(s => {
-    let A = 0, cx = 0, cy = 0;
-    s.poly.forEach((p, i) => { const q = s.poly[(i + 1) % s.poly.length], cr = p[0] * q[1] - q[0] * p[1]; A += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr; });
-    s.cx = cx / (3 * A); s.cy = cy / (3 * A);
-    if (s.labelAt) [s.cx, s.cy] = s.labelAt;
-    else for (let i = 0; i < 6 && s.systems.some(y => Math.abs(y.x - s.cx) < 150 && Math.abs(y.y - s.cy) < 55); i++) s.cy += 45;
-    const color = facColor(s.faction);
-    const g = el("g", { class: "sector", "data-kind": "sector", "data-id": s.id }, $("l-sectors"));
-    el("path", { d: "M" + s.poly.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z", fill: color, stroke: color }, g);
-    s.node = g;
-    el("text", { class: "sector-label", x: s.cx, y: s.cy, fill: color }, $("l-sectorlabels")).textContent = s.name;
   });
 
   /* ---------------- phenomena ---------------- */
@@ -393,7 +407,7 @@
   //   ~2.6–6     Systems          — small dots for each star system
   //   z ≥ 6      Orbit view       — each system opens into its orbits
   // image: [start fading, fully faded]; imageFloor keeps a ghost of the collision for orientation (0 = gone)
-  const ZOOM = { names: [1.3, 1.7], image: [1.2, 3.5], imageFloor: 0.12, systems: [2.5, 3.1], expand: 6 };
+  const ZOOM = { names: [1.25, 1.8], image: [1.4, 5], imageFloor: 0.12, systems: [3.5, 4.5], expand: 10 };
   const view = { k: 1, x: 0, y: 0 };
   let minK = 0.2, maxK = 8;
   function fitView() {
@@ -416,9 +430,13 @@
     deep.style.opacity = tImg;
     deep.style.backgroundPosition = `${view.x * 0.15}px ${view.y * 0.15}px`;
     const st = svg.style;
-    st.setProperty("--sf", (lerp(0.05, 0.16, tNames) * (1 - 0.6 * tDeepIn)).toFixed(3));
-    st.setProperty("--ss", (lerp(0.22, 0.75, tNames) * (1 - 0.5 * tDeepIn)).toFixed(3));
+    st.setProperty("--sf", (lerp(0.08, 0.2, tNames) * (1 - 0.6 * tDeepIn)).toFixed(3));
+    st.setProperty("--ss", (lerp(0.35, 0.95, tNames) * (1 - 0.5 * tDeepIn)).toFixed(3));
     st.setProperty("--sl", (tNames * (1 - 0.7 * tDeepIn)).toFixed(3));
+    st.setProperty("--gl", (tNames * (1 - ramp(z, [3, 5]))).toFixed(3));         // galaxy name: shown in Galaxy view, gone once you're inside it
+    st.setProperty("--gs", lerp(0.45, 0.25, ramp(z, [2, 5])).toFixed(3));
+    const ls = 1 / view.k; // region labels stay the same size on screen
+    regionLabels.forEach(l => l.g.setAttribute("transform", `translate(${l.x},${l.y}) scale(${ls})`));
     st.setProperty("--sy", tSys.toFixed(3));
     svg.classList.toggle("no-sys", tSys < 0.4);
     const exp = z >= ZOOM.expand;
@@ -444,7 +462,7 @@
     const offset = $("panel").classList.contains("open") && innerWidth > 760 ? 180 : 0;
     flyTo({ k, x: (innerWidth / 2 - offset) - wx * k, y: innerHeight / 2 - wy * k });
   }
-  Object.assign(view, fitView()); minK = view.k * 0.6; maxK = view.k * 14; apply();
+  Object.assign(view, fitView()); minK = view.k * 0.6; maxK = view.k * 24; apply();
 
   svg.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
   let drag = null;
@@ -489,7 +507,23 @@
 
   /* ---------------- content: what each thing says ---------------- */
   const item = (kind, x, name, color, note) => ({ kind, id: x.id, name, color, note });
+  // zoom target that frames a set of polygons
+  function boundsFocus(polys) {
+    const pts = polys.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const k = Math.min(innerWidth * 0.45 / (x1 - x0), innerHeight * 0.5 / (y1 - y0));
+    return [(x0 + x1) / 2, (y0 + y1) / 2, Math.min(k, expandK() * 0.9)];
+  }
   function info(kind, id) {
+    if (kind === "galaxy") {
+      const gx = G.galaxy, held = Object.entries(G.factions).filter(([, f]) => f.polys);
+      return {
+        accent: "#f3f5fb", title: gx.name, flavor: gx.desc, lore: gx.lore, kicker: "Galaxy",
+        meta: [["Factions", held.length], ["Star systems", G.systems.filter(s => inPoly(s.x, s.y, gx.border)).length]],
+        lists: [["Factions", held.map(([fid, f]) => ({ kind: "faction", id: fid, name: f.name, color: f.color }))]],
+        focus: boundsFocus([gx.border]),
+      };
+    }
     if (kind === "body") {
       const b = bodyById[id], s = b.system, f = fac(b.faction);
       return {
@@ -519,7 +553,7 @@
         accent: facColor(s.faction), title: s.name, flavor: s.desc, lore: s.lore, kicker: `Sector${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
         meta: [["Held by", f ? f.name : "Unclaimed"], ["Systems", s.systems.length]],
         lists: [["Systems", s.systems.map(x => item("system", x, x.name, facColor(x.faction)))]],
-        focus: [s.cx, s.cy, fitView().k * 2.2],
+        focus: s.polygon ? boundsFocus([s.polygon]) : s.systems[0] && [s.systems[0].x, s.systems[0].y, fitView().k * ZOOM.systems[1]],
       };
     }
     if (kind === "faction") {
@@ -530,6 +564,7 @@
         meta: [capital && ["Capital", capital.name], ["Sectors", secs.length], ["Systems", syss.length]],
         lists: [["Territory", secs.map(s => item("sector", s, s.name, f.color, s.systems.length + " systems"))],
                 ["Systems", syss.map(s => item("system", s, s.name, f.color, s.sector?.name))]],
+        focus: f.polys && boundsFocus(f.polys),
       };
     }
     if (kind === "lane") {
@@ -610,13 +645,13 @@
     row.className = "fac" + (f.pending && !f.desc ? " pending" : "");
     row.innerHTML = `<span class="sw" style="color:${f.color};background:${f.color}"></span>${esc(f.name)}`;
     row.onmouseenter = () => {
-      G.sectors.forEach(s => { s.node.classList.toggle("hl", s.faction === id); s.node.classList.toggle("dim", s.faction !== id); });
+      for (const [fid, nodes] of Object.entries(regionsByFaction)) nodes.forEach(n => { n.classList.toggle("hl", fid === id); n.classList.toggle("dim", fid !== id); });
       showToast({ ...info("faction", id), hint: "Click for full lore" });
       const r = row.getBoundingClientRect();
       placeToast(r.right + 8, r.top - 20);
     };
-    row.onmouseleave = () => { G.sectors.forEach(s => s.node.classList.remove("hl", "dim")); hideToast(); };
-    row.onclick = () => select("faction", id, false);
+    row.onmouseleave = () => { Object.values(regionsByFaction).flat().forEach(n => n.classList.remove("hl", "dim")); hideToast(); };
+    row.onclick = () => select("faction", id, !!f.polys);
     $("factions").appendChild(row);
   }
   for (const lt of Object.values(G.laneTypes || {})) {
@@ -639,6 +674,7 @@
     ...G.systems.flatMap(s => s.bodies.map(b => item("body", b, b.name, bodyColor(b), typeLabel(b) + " · " + s.name))),
     ...G.systems.map(s => item("system", s, s.name, facColor(s.faction), "Star System")),
     ...G.sectors.map(s => item("sector", s, s.name, facColor(s.faction), "Sector")),
+    ...(G.galaxy ? [{ kind: "galaxy", id: "galaxy", name: G.galaxy.name, note: "Galaxy", color: "#f3f5fb" }] : []),
     ...Object.entries(G.factions).map(([id, f]) => ({ kind: "faction", id, name: f.name, note: "Faction", color: f.color })),
     ...G.phenomena.map(p => item("phen", p, p.name, p.color, p.kind)),
     ...[...new Set(G.lanes.filter(l => l.route && l.id).map(l => l.route))].map(r => { const l = G.lanes.find(x => x.route === r); return item("lane", l, r, G.laneTypes[l.type].color, "Route"); }),
