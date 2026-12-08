@@ -157,6 +157,7 @@ window.GALAXY = {
     },
     automaton: { name: "Automaton Empire",             color: "#e0566b", pending: true },
     fpc:       { name: "Free Planet Collective",       color: "#5fd38d", pending: true },
+    // the Onthrall Hive lies west of Nexton and FAS territory (border not drawn yet)
     onthrall:  { name: "Onthrall Hive",                color: "#a77bf3", pending: true },
   },
 
@@ -168,6 +169,7 @@ window.GALAXY = {
     moon:        { label: "Moon",               color: "#bcd6e6", r: 3.5 },
     desert:      { label: "Desert Planet",      color: "#d6a35c", r: 4.5 },
     oceanic:     { label: "Oceanic Planet",     color: "#3f8fe0", r: 4.8 },
+    planet:      { label: "Planet",             color: "#b9c3d6", r: 4.5 },  // type not known yet
     toroidal:    { label: "Toroidal Planet",    color: "#9fd3a8", r: 5.5 },  // ring-world: drawn as a ring
   },
 
@@ -245,7 +247,7 @@ window.GALAXY = {
       ],
     },
     {
-      id: "prismare", name: "Prismare System", x: 1262, y: 833, faction: "fas", sector: "fas-core",
+      id: "prismare", name: "Prismare System", x: 1258, y: 821, faction: "fas", sector: "fas-core",
       desc: "Home system of the Lothlirians and seat of the Federation's capital.",
       bodies: [
         { id: "prismare-star", name: "Prismare", type: "sun" },
@@ -400,8 +402,8 @@ window.GALAXY = {
       ],
     },
     {
-      // system Wexis (only Wexis III is known so far). Position is a placeholder toward the Onthrall front: move it freely
-      id: "wexis", name: "Wexis", x: 1227, y: 840, faction: "fas",
+      // system Wexis (only Wexis III is known so far). Near the centre of FAS territory, per the user
+      id: "wexis", name: "Wexis", x: 1252, y: 839, faction: "fas",
       bodies: [
         {
           id: "wexis-iii", name: "Wexis III", type: "terrestrial", color: "#b48ad0",
@@ -520,8 +522,22 @@ window.GALAXY = {
         },
       ],
     },
+    {
+      // a world with no known system yet; eastern FAS territory (position is approximate)
+      id: "cantor-sys", name: "Cantor", x: 1280, y: 843, faction: "fas",
+      bodies: [
+        { id: "cantor", name: "Cantor", type: "planet", desc: "A Federation world on the eastern side of FAS territory, at the far end of the Cantarthian Pass." },
+      ],
+    },
   ],
 
   lanes: [],
-  phenomena: [],
+  phenomena: [
+    {
+      // a winding route: `path` is a list of [x, y] points (drawn as a smooth curve), `width` its breadth
+      id: "cantarthian-pass", name: "Cantarthian Pass", kind: "Passage", color: "#9fe3ff", width: 3,
+      path: [[1255,824], [1248,829], [1245,836], [1248,843], [1256,847], [1264,845], [1270,840], [1276,838], [1280,842]],
+      desc: "A winding route through Federation space, from Pem Prime past Wexis III and around to Cantor.",
+    },
+  ],
 };

@@ -46,6 +46,10 @@
 
   .phen ellipse { opacity: 0.55; transition: opacity .2s; }
   .phen:hover ellipse { opacity: 0.9; }
+  .phen .pglow { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .28; filter: url(#pblur); transition: opacity .2s; }
+  .phen .pcore { fill: none; stroke-linecap: round; stroke-width: 1.4; stroke-dasharray: 5 5; opacity: .75; vector-effect: non-scaling-stroke; }
+  .phen .phit { fill: none; stroke: transparent; stroke-linecap: round; }
+  .phen:hover .pglow { opacity: .55; }
 
   .lane .vis { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0.6; transition: opacity .15s; }
   .lane .hit { stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; }
@@ -173,6 +177,7 @@
   <svg id="svg">
     <defs>
       <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+      <filter id="pblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter>
       <radialGradient id="edgefade" cx="50%" cy="50%" r="50%">
         <stop offset="0.72" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
       </radialGradient>
@@ -322,7 +327,21 @@
   G.systems.forEach(s => s.bodies.forEach(b => (b.landmarks || []).forEach(m => { markById[m.id] = m; m.body = b; })));
 
   /* ---------------- phenomena ---------------- */
+  // smooth curve through points (Catmull-Rom as cubic Béziers)
+  const smoothPath = pts => pts.reduce((d, q, i) => {
+    if (!i) return `M${q[0]},${q[1]}`;
+    const a = pts[i - 2] || pts[i - 1], b = pts[i - 1], c = q, n = pts[i + 1] || q;
+    return d + ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (n[0] - b[0]) / 6},${c[1] - (n[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }, "");
   G.phenomena.forEach(p => {
+    if (p.path) {  // a winding passage
+      const g = el("g", { class: "phen", "data-kind": "phen", "data-id": p.id }, $("l-phen")), d = smoothPath(p.path), w = p.width || 3;
+      el("path", { class: "pglow", d, stroke: p.color, "stroke-width": w * 2.2 }, g);
+      el("path", { class: "pcore", d, stroke: p.color }, g);
+      el("path", { class: "phit", d, "stroke-width": w * 1.6 }, g);
+      [p.x, p.y] = p.path.reduce(([x, y], q) => [x + q[0] / p.path.length, y + q[1] / p.path.length], [0, 0]);
+      p.node = g; return;
+    }
     const g = el("g", { class: "phen", "data-kind": "phen", "data-id": p.id, transform: `translate(${p.x},${p.y}) rotate(${p.rot || 0})` }, $("l-phen"));
     const rg = el("radialGradient", { id: "pg-" + p.id }, svg.querySelector("defs"));
     el("stop", { offset: "0", "stop-color": p.color, "stop-opacity": ".75" }, rg);
@@ -671,12 +690,14 @@
     }
     if (kind === "phen") {
       const p = G.phenomena.find(p => p.id === id);
-      const near = G.systems.filter(s => Math.hypot(s.x - p.x, s.y - p.y) < Math.max(p.rx, p.ry) + 160);
+      const near = p.path
+        ? G.systems.filter(s => p.path.some(q => Math.hypot(s.x - q[0], s.y - q[1]) < 8))
+        : G.systems.filter(s => Math.hypot(s.x - p.x, s.y - p.y) < Math.max(p.rx, p.ry) + 160);
       return {
         accent: p.color, title: p.name, flavor: p.desc, lore: p.lore, kicker: p.kind,
         meta: [],
         lists: [["Nearby", near.map(s => item("system", s, s.name, facColor(s.faction)))]],
-        focus: [p.x, p.y, fitView().k * 3],
+        focus: [p.x, p.y, fitView().k * (p.path ? 20 : 3)],
       };
     }
   }
