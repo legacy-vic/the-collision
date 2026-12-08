@@ -616,7 +616,7 @@
       const b = bodyById[id], s = b.system, f = fac(b.faction);
       return {
         accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore,
-        kicker: `${esc(typeLabel(b))}${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
+        kicker: `${esc(typeLabel(b))} <span>· ${esc(f ? f.name : (b.details?.Region || "Unclaimed"))}</span>`,
         meta: [b.aka?.length && ["Also called", b.aka.join(", ")], s.lone ? ["System", "Not yet known"] : ["System", s.name], b.orbits && bodyById[b.orbits] && ["Orbits", bodyById[b.orbits].name], ...Object.entries(b.details || {})],
         lists: [["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
                 [s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],

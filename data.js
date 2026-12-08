@@ -393,6 +393,127 @@ window.GALAXY = {
         },
       ],
     },
+    {
+      // system Wexis (only Wexis III is known so far). Position is a placeholder toward the Onthrall front: move it freely
+      id: "wexis", name: "Wexis", x: 1227, y: 840, faction: "fas",
+      bodies: [
+        {
+          id: "wexis-iii", name: "Wexis III", type: "terrestrial", color: "#b48ad0",
+          landmarks: [
+            { id: "the-spire", name: "The Spire", kind: "Superweapon", location: "Wexis III", desc: "A vast energy weapon built to fire from either end. It has never been used, and no one knows if it works." },
+          ],
+          desc: "A Federation mining world of amethyst spice geysers and energy crystals, crowned by a never-fired superweapon: the Spire.",
+          details: {
+            "Type": "Planet",
+            "Function": "Mining; Military Training; Housing",
+            "Region": "Federation Territory",
+            "Sentient occupancy": "Melting pot",
+          },
+          lore: "Before federalization, Wexis was a small mining planet renowned for its salts and amethyst spice geysers. The discovery of small crystals yielding disproportionately large amounts of energy beneath the planets crust sparked the interest in many within nearby federal worlds and gave rise to the Wexis Mining Guild. The use of these crystals in new energy weapons proved useful in the Onthrall war efforts, causing the federation to establish a military presence on the world for easier access and defense of an essential resource.\n\nThe spire, as it's now known, was developed with a large energy weapon in mind that could unleash devastating power out of each end. It is unknown whether the superweapon is operational as it has never been used. With the Onthralls slowly inching the frontlines closer and closer to the Cantarthian pass, the day in which the spire is used draws ever closer.",
+        },
+      ],
+    },
+    {
+      // position is a placeholder near the Nexton border: move it freely
+      id: "ovar", name: "Ovar", x: 1241, y: 846, faction: "fas",
+      bodies: [
+        {
+          id: "ovar", name: "Ovar", type: "terrestrial", color: "#9cc27a",
+          landmarks: [
+            { id: "new-hope", name: "New Hope", kind: "City", location: "Ovar", desc: "Ovar's largest settlement, named for the settlers' hope of a new beginning." },
+          ],
+          desc: "A once-barren world settled by human emigrants from Nexton space, now a careful spaceport and farming world.",
+          details: {
+            "Type": "Planet",
+            "Function": "Spaceport; Trade; Food production",
+            "Region": "Federation Territory",
+            "Sentient occupancy": "Human",
+          },
+          lore: "Once a barren, uncivilized world until humans from Nexton space immigrated into FAS territory and settled on this planet, making it their new home.\n\nThe settlers have built several cities and settlements across the planet, each with its own unique culture and way of life. The largest of these settlements is called New Hope, named after the settlers' hope for a new beginning on Ovar.\n\nThe planet's ecosystem isn't diverse at all, but it's still fragile and in need of protection. The settlers have taken great care to ensure that their activities do not harm the planet's delicate balance. Having implemented sustainable practices and technology to minimize their impact on the environment.",
+        },
+      ],
+    },
+    {
+      // system Sa (only Kalakra is known so far). Position is a placeholder inside Nexton territory: move it freely
+      id: "sa", name: "Sa", x: 1249, y: 861, faction: "nexton",
+      bodies: [
+        {
+          id: "kalakra", name: "Kalakra", type: "desert", color: "#c8a24e",
+          landmarks: [
+            { id: "koryte-mines", name: "Koryte Mines", kind: "Ruined mines", location: "Kalakra", desc: "Mines destroyed in the first battle between Nexton colonists and the Kalakrans." },
+          ],
+          desc: "An arid, rocky frontier world where Nexton mines and trains troops, under an uneasy truce with the native Kalakrans.",
+          details: {
+            "Type": "Planet",
+            "Function": "Mining; Military Training; Prospective Colonization",
+            "Region": "Nexton Territory",
+            "Sentient occupancy": "Human; Kalakran",
+          },
+          lore: "Kalakra is a planet with a warm, arid climate and a largely rocky and barren terrain. The planet has small pockets of foliage that are mostly dry and spiky, making them hard to consume for your average herbivore. Luckily for the fauna of Kalakra, they've evolved many adaptations to help them thrive in these harsh conditions without the need for soft, moist plant matter. Speaking of which, there are yellowish-green forests that grow within mountain ravines and hideaways, containing lush, sprawling vegetation. Likely due to the amount of underground aquifers that exist near these formations. All water on Kalakra is freshwater, and it has a green tint due to the high concentration of iron minerals, which in the oceans, contains a concentration that is lethal to ingest for humans. The rivers, streams and underground water are the safest to drink.\n\nRecently, Kalakra has been colonized by Nexton, who uses Kalakra as a mining world and created a FOB where they train their military personnel. Early on, the Kalakrans greeted Nexton colonists, which quickly escalated into a tense battle that stemmed from a fundamental clash of interests. This battle lead to the destruction of the Koryte Mines and the loss of several ground units, as well as the eradication of many native towns and villages. Commander Arenreich's term has expired since, but relations remain tense between Nexton and the Kalakrans, and mining on the world has slowed down as word spread fast throughout the tribes about the battle.\n\nWhile Nexton recognizes the strategic value of Kalakra, they are also aware of the risks involved in pressing matters too aggressively. With tensions already running high, any further missteps could have serious consequences, both in terms of their relationship with the Kalakrans and the political fallout back home. As a result, Nexton has adopted a cautious approach to Kalakra, prioritizing diplomacy and negotiation over forceful action. However, their continued presence on the planet remains a source of tension, and leads to a sense of mistrust and hostility that has persisted ever since. It is unclear whether a lasting peace between Nexton and the Kalakrans can ever be achieved.",
+        },
+      ],
+    },
+    {
+      // moon of an unknown planet. Position is a placeholder inside Nexton territory: move it freely
+      id: "criffat-sys", name: "Criffat", x: 1239, y: 869, faction: "nexton",
+      bodies: [
+        {
+          id: "criffat", name: "Criffat", type: "moon", color: "#c9a27e",
+          landmarks: [
+            { id: "criffat-research-station", name: "Criffat Research Station", kind: "Research station", location: "Criffat", desc: "Catalogues the wildlife of nearby systems, and disinfects criffati crustaceans before export." },
+          ],
+          desc: "A hot, storm-scoured research moon of boiling springs and hollow crustacean spires, and a source of off-world seafood.",
+          details: {
+            "Type": "Moon",
+            "Function": "Research Colony; Food production",
+            "Region": "Nexton Territory",
+            "Sentient occupancy": "Human",
+          },
+          lore: "Criffat is a warm, barren world with sparse pockets of water and a unique ecosystem of crustacean organisms. The planet is subject to intense dust storms that can last for several days, covering the skies and making it difficult to breath. Criffat's terrain is rugged and rocky with shallow canyons and short cliffs, with springs that can reach temperatures of up to 238°F in the summertime, suggesting that the planet has some geothermal activity. There are also massive conical structures on the planet that project out of the ground like spires. These structures are hollow and are believed to be the shells of a now extinct species of megafauna crustacean, which now act as homes for smaller organisms.\n\nThe research station on Criffat is used to study nearby systems and their planets' fauna and flora in order to officially register them within their respective taxon. Nexton as a corporation naturally doesn't care about the environments of the creatures' homeworlds, however, Admiral Kiegan personally assigned the researchers stationed on Criffat responsible for maintaining the wildlife within the nearby systems.\n\nThe criffati crustaceans are also shipped off-world to be used in many dishes within Nexton territories. However they must be disinfected at the research facility before being shipped off since natural pathogens that thrive on Criffat are known to be harmful to humans. Boiling the meat doesn't work as Criffat's boiling waters have allowed the pathogens to adapt a resistance.",
+        },
+      ],
+    },
+    {
+      // Wild Space. Position is a placeholder beyond the FAS border, opposite Nexton: move it freely
+      id: "site-3e", name: "Catastrophe Site 3E", x: 1262, y: 796,
+      desc: "A shattered system beyond the FAS border, opposite Nexton, centred on a cold ball of energy of unknown origin.",
+      bodies: [
+        { id: "site-3e-core", name: "Unknown energy mass", type: "sun", color: "#bfe8ff", notable: false },
+        {
+          id: "zebulon", name: "Zebulon", type: "terrestrial", color: "#8a6f7e",
+          desc: "A hazardous world torn apart from the inside, circling a cold ball of energy no one can explain.",
+          details: {
+            "Type": "Planet",
+            "Function": "N/A",
+            "Region": "Wild Space",
+            "Sentient occupancy": "Selph",
+          },
+          lore: "Not much is known about Zebulon prior to the catastrophe, or even about the catastrophe itself. What's clear is that Zebulon is now a hazardous world that was torn apart from the inside. Catastrophe Site 3E is located on the far side of the FAS border, opposite Nexton. It's close to the territory of the Automatons, but they aren't suspected to be occupying the world. In the center of the system rests a massive ball of energy, of unknown origin. It isn't radioactive, but it's exceptionally cold. Perhaps a sort of negative energy? Whatever this specific case may be, we here within Nexton are puzzled about what exactly Zebulon represents.",
+        },
+      ],
+    },
+    {
+      // Wild Space, in Celta's southern belt. Position is a placeholder: move it freely
+      id: "seraphos-sys", name: "Seraphos", x: 1080, y: 955,
+      desc: "A lone dwarf star in Celta's southern belt, with the ruined world Seraphos locked to it.",
+      bodies: [
+        { id: "seraphos-star", name: "Unnamed dwarf star", type: "sun", color: "#ffb36b" },
+        {
+          id: "seraphos", name: "Seraphos", type: "terrestrial", color: "#d08a52",
+          landmarks: [
+            { id: "seraphite-citadel", name: "The Citadel", kind: "Ancient ruin", location: "Seraphos (centre of the bright hemisphere)", desc: "A 5-kilometre derelict citadel at the heart of a vast ruined city. It still pulses with residual energy." },
+          ],
+          desc: "A tidally locked ruin-world: a sun-scorched desert with a vast dead city on one face, glowing forests in endless night on the other.",
+          details: {
+            "Type": "Planet",
+            "Function": "N/A",
+            "Region": "Wild Space",
+            "Sentient occupancy": "N/A",
+          },
+          lore: "A hostile planet located within the southern belt of Celta, tidally locked to its dwarf star. The bright hemisphere of the planet is a vast, sun-scorched desert, where temperatures can soar up to 134°F. Its flat, arid plains are occasionally interrupted by the crumbling ruins of an ancient civilization, now no more than monolithic echoes of a past long gone. But within the direct center of this hemisphere lies the supermassive ancient city ruins, covering approximately 1 million square kilometers, with the derelict citadel at its heart. The citadel reaches an impressive height of 5 kilometers, attributed to the lower gravity of the bright hemisphere, which is about 0.85 times that of Patria. The dwarf star creates an arid environment where only a select few life forms can survive. Wild, fiery winds whip up dust storms that can sweep even our heaviest hauler vessel off of the ground, that is if the pelting beads of sand don't disintegrate it in the process. The aftermath of these storms creates the best shade you'll find on the bright side if you manage to survive the initial storm itself. The dense shroud of dust blots out the sunlight and turns the day into a hellish twilight.\n\nThe dark hemisphere, as you could guess, is covered in perpetual darkness that provides a much cooler climate. A massive percentage of this hemisphere is covered in dense forests usually swathed by a ghostly mist created by the condensation of the moist air. The flora has evolved to survive without sunlight, and the eerie glow of their luminescence provides the only source of illumination. The fauna has adapted to the eternal night, evolving bioluminescence as well that compliments unique patterns and anatomical structures.\n\nWe've determined that the event which caused Seraphos to become tidally locked to its star led to the decline of the ancient civilization that once inhabited it. Their remnants leave behind bleak stories of their struggle to survive a dying world. And mysteriously, the citadel still pulses with residual energy. We've yet to discover the purpose of the citadel but it's clear that this structure was greatly significant to the culture of the ancient Seraphites.",
+        },
+      ],
+    },
   ],
 
   lanes: [],
