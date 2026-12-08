@@ -24,6 +24,8 @@
                  way with `notable: true` / `notable: false`.
    A system with only one notable world is fine: list its star (if named)
    and that world; it shows as a single dot, labelled by either name.
+   A world with no known system: make a system named after the world
+   with just that world in `bodies` (no star); it shows as a single dot.
    On a body: `orbits: "<planet id>"` makes it a moon circling that planet.
    • lanes     — hyperlanes between two system ids.
    • phenomena — nebulae, storms, rifts: soft hoverable regions.
@@ -348,6 +350,27 @@ window.GALAXY = {
         },
         { id: "reima", name: "Reima", type: "terrestrial" },
         { id: "tohhma", name: "Tohhma", type: "protoplanet" },
+      ],
+    },
+    {
+      // a world with no known system yet: shown as a single dot under its own name.
+      // position is a placeholder inside Nexton territory: move it freely
+      id: "crothelia-sys", name: "Crothelia", x: 1254, y: 874, faction: "nexton",
+      bodies: [
+        {
+          id: "crothelia", name: "Crothelia", type: "terrestrial", color: "#8a9a5b",
+          desc: "A Nexton world of ruins and oil-bearing trees, fought over in the War for Crothelia.",
+          landmarks: [
+            {
+              id: "crothelian-oil-refinery",
+              name: "Crothelian Oil Refinery",
+              kind: "Refinery",
+              location: "Crothelia (the Torn Valley)",
+              desc: "A vast refinery and arms works in the Torn Valley, staffed by synthetics and feeding Nexton's military.",
+              lore: "Built among the many ruins spread across the Torn Valley, this refinery was the center stage during the War for Crothelia. The materials refined here go beyond the oils collected from the trees here, and include metals and gemstones found within the caverns deep below the planets crust. Nonetheless, most of the resources gathered go to Nexton's military and the AEGIS program. The many weapons and tools are constructed within this large facility by the droves of synthetics working assembly lines within the mid levels.",
+            },
+          ],
+        },
       ],
     },
   ],

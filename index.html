@@ -308,6 +308,7 @@
       || Object.keys(G.factions).find(id => (G.factions[id].polys || []).some(p => inPoly(sys.x, sys.y, p)))
       || sys.sector?.faction || null;
     sys.star = sys.bodies.find(b => b.type === "sun");
+    sys.lone = !sys.star && sys.bodies.length === 1 ? sys.bodies[0] : null;  // world with no known system
     sys.bodies.forEach(b => { bodyById[b.id] = b; b.system = sys; b.faction = b.faction || sys.faction; });
   });
   G.lanes.forEach(l => {
@@ -616,15 +617,16 @@
       return {
         accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore,
         kicker: `${esc(typeLabel(b))}${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
-        meta: [b.aka?.length && ["Also called", b.aka.join(", ")], ["System", s.name], b.orbits && bodyById[b.orbits] && ["Orbits", bodyById[b.orbits].name], ...Object.entries(b.details || {})],
+        meta: [b.aka?.length && ["Also called", b.aka.join(", ")], s.lone ? ["System", "Not yet known"] : ["System", s.name], b.orbits && bodyById[b.orbits] && ["Orbits", bodyById[b.orbits].name], ...Object.entries(b.details || {})],
         lists: [["Landmarks", (b.landmarks || []).map(m => item("landmark", m, m.name, f ? f.color : bodyColor(b), m.kind))],
                 [s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
-        system: s, selected: b.id,
+        system: s.lone ? null : s, selected: b.id,
         focus: [s.x, s.y, fitView().k * 12],
       };
     }
     if (kind === "system") {
       const s = sysById[id], f = fac(s.faction);
+      if (s.lone) return info("body", s.lone.id);  // a lone world with no known system: show the world itself
       return {
         accent: f ? f.color : UNCLAIMED, title: s.name, flavor: s.desc, lore: s.lore,
         kicker: `Star System${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
@@ -771,7 +773,7 @@
   /* ---------------- search ---------------- */
   const index = [
     ...G.systems.flatMap(s => s.bodies.map(b => ({ ...item("body", b, b.name, bodyColor(b), typeLabel(b) + " · " + s.name), aka: b.aka || [] }))),
-    ...G.systems.map(s => item("system", s, s.name, facColor(s.faction), "Star System")),
+    ...G.systems.filter(s => !s.lone).map(s => item("system", s, s.name, facColor(s.faction), "Star System")),
     ...G.sectors.map(s => item("sector", s, s.name, facColor(s.faction), "Sector" + (fac(s.faction) ? " · " + (fac(s.faction).short || fac(s.faction).name) : ""))),
     ...Object.values(orgById).map(o => ({ ...item("org", o, o.name, facColor(o.faction), "Institution · " + (fac(o.faction).short || fac(o.faction).name)), aka: o.aka || [] })),
     ...Object.values(markById).map(m => ({ ...item("landmark", m, m.name, facColor(m.body.faction), (m.kind || "Landmark") + " · " + m.body.name), aka: m.aka || [] })),
