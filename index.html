@@ -355,7 +355,9 @@
   G.systems.forEach(sys => {
     const fc = facColor(sys.faction), starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
     const hasCapital = sys.bodies.some(b => b.capital);
-    sys.primary = sys.bodies.find(b => b.primary) || sys.bodies.find(b => b.capital) || sys.bodies.find(b => b.type === "terrestrial") || sys.star;
+    const worlds = sys.bodies.filter(b => b.type !== "sun");
+    sys.primary = worlds.find(b => b.primary) || worlds.find(b => b.capital) || worlds.find(b => b.desc || b.lore)
+      || worlds.find(b => b.type === "terrestrial") || worlds[0] || sys.star;
     const g = el("g", { class: "sys", "data-kind": "system", "data-id": sys.id }, $("l-systems"));
 
     const dot = el("g", { class: "dot" }, g);
@@ -395,6 +397,7 @@
     const starColor = sys.star ? bodyColor(sys.star) : "#ffe6b0";
     let s = `<svg class="orrery" viewBox="-150 -150 300 300" role="img" aria-label="${esc(sys.name)} orbits">`;
     planets.forEach((b, i) => { s += `<circle class="orbit" r="${minR + i * step}"/>`; });
+    if (!sys.star) s += `<circle class="glow" r="22" fill="${starColor}"/><circle class="core" r="10" fill="${starColor}"/>`;
     if (sys.star) s += `<g class="obody sun${sys.star.id === selId ? " sel" : ""}" data-kind="body" data-id="${sys.star.id}">`
       + `<circle class="glow" r="22" fill="${starColor}"/><circle class="core" r="10" fill="${starColor}"/><circle r="14" fill="transparent"/>`
       + `<text class="olabel" y="26">${esc(sys.star.name)}</text></g>`;

@@ -22,6 +22,8 @@
                  primary world. A body counts as notable if it's the capital,
                  has `primary: true`, or has a desc/lore; force it either
                  way with `notable: true` / `notable: false`.
+   A system with only one notable world is fine: list its star (if named)
+   and that world; it shows as a single dot, labelled by either name.
    • lanes     — hyperlanes between two system ids.
    • phenomena — nebulae, storms, rifts: soft hoverable regions.
 
@@ -129,6 +131,7 @@ window.GALAXY = {
           id: "fpa",
           name: "Federal Prison Authority",
           aka: ["FPA"],
+          seat: "morgas",
           desc: "The federal agency behind Morgas, the penal world, run in practice by private corporations.",
           lore: "The Federal Prison Authority (FPA) is an agency established by the Federal Senate to oversee the administration and operation of Morgas as the Federation's designated penal world. Its jurisdiction is limited to signatories of the corresponding federal legislation, which permits participating member states to transfer convicted individuals to its facilities. Participation is voluntary and primarily employed by less developed member states lacking the resources or infrastructure to maintain extensive domestic prison systems.\n\nAlthough ostensibly a federal institution, the FPA is predominantly administered by a consortium of private corporations. These companies operate the vast majority of Morgas's penal facilities and exercise considerable influence over agency policy, making the FPA little more than a public-facing framework for what is effectively an entirely privatized industry.\n\nThe Pentarchy themselves remain outside its jurisdiction, maintaining their own correctional facilities on their respective worlds, regulated by stringent legislature. Nevertheless, their corporations are among the principal beneficiaries of the agency and its operations, enjoying both preferential access to federal contracts and remarkably generous terms as part of them.\n\nSome attempts have been made to overhaul the FPA and rectify its corruption, however, intensive corporate lobbying has largely thwarted these efforts. But the popularity of a distant planet where prisoners are sent to rot cannot be understated.",
         }
@@ -153,6 +156,7 @@ window.GALAXY = {
     protoplanet: { label: "Proto Planet",       color: "#a88b6e", r: 3 },
     terrestrial: { label: "Terrestrial Planet", color: "#7fb8e8", r: 4.5 },
     gasgiant:    { label: "Gas Giant",          color: "#d9a066", r: 7 },
+    desert:      { label: "Desert Planet",      color: "#d6a35c", r: 4.5 },
     oceanic:     { label: "Oceanic Planet",     color: "#3f8fe0", r: 4.8 },
     toroidal:    { label: "Toroidal Planet",    color: "#9fd3a8", r: 5.5 },  // ring-world: drawn as a ring
   },
@@ -184,8 +188,25 @@ window.GALAXY = {
       bodies: [
         { id: "intima-star", name: "Intima", type: "sun" },
         { id: "kenna",   name: "Kenna",   type: "protoplanet" },
-        { id: "mirfair", name: "Mirfair", type: "terrestrial", color: "#8fa9b8",
-          desc: "One of Nexton's core worlds, stripped of most of its resources by the spread of its cities." },
+        {
+          id: "mirfair", name: "Mirfair", type: "terrestrial", color: "#c9a77a",
+          desc: "An arid core world over hidden water caverns, grown from a colonial outpost into one of Nexton's foremost industrial hubs.",
+          details: {
+            "Function": "Residential; Academia; Advanced Manufacturing",
+            "Region": "Nexton Territory; Core Worlds",
+            "Sentient occupancy": "Human; Melting Pot",
+          },
+          landmarks: [
+            {
+              id: "galactic-defence-academy",
+              name: "Galactic Defence Academy",
+              kind: "Academy",
+              location: "Mirfair",
+              desc: "One of the prestigious universities and institutes on Mirfair.",
+            },
+          ],
+          lore: "Mirfair is a largely arid planet that exists in the same system as Patria. As such, it was soon colonized by Nexton upon their entry into space exploration and colonization. Despite its dry exterior, the planet is actually host to countless subterranean water caverns beneath the surface, not to mention the polar ice caps. These pockets of water have enabled Nexton's small colonial outposts on the planet to subsist largely independent of aid via strict water conservation and hydroponic farms, with occasional imports of various foodstuffs from Patria itself.\n\nHowever, as Nexton's technology increasingly advanced and more planets were colonized, myriad corporations begun purchasing large swaths of land on Mirfair for the construction of manufacturing plants and similar industrial purposes. These developments naturally required a significant population to adequately staff, which could now be sustained due to strides in technology, such as deeper extraction of water reserves beneath the surface and importation of foodstuff from fertile planets.\n\nWhat was once a legacy colonial project soon grew to become one of the foremost industrial hubs of Nexton, and an increasing number of corporations began basing their headquarters on the planet. Massive immigration took place to coincide, resulting in a surge of service sectors developing on the planet to meet the demand of its well-to-do population.\n\nIn contemporary times, Mirfair is one of the urbanized core worlds of Nexton, alongside the capital itself - Patria. It is a melting pot of different cultures and races due to the extensive migration it continues to receive even today, which is attributed to its high quality of life. Mirfair is home to numerous prestigious universities and institutes, among which is the Galactic Defence Academy.",
+        },
         {
           id: "patria", name: "Patria", type: "terrestrial", capital: true, color: "#7fae8c",
           desc: "Nexton's capital and crown jewel: continent-spanning megacities caught between recovery and relentless pollution.",
@@ -267,6 +288,25 @@ window.GALAXY = {
             "The homeworld of the Lothlirians and a core world of the Federation of Allied Systems. Lothlir is an extremely docile and sterile environment. A huge juxtaposition from the rest of the territory it resides in. The predatory fauna of the planet have largely gone extinct, with their memory only being preserved in museums dotted across the planet. There are seven major, astonishingly large cities here, each built to be entirely eco-friendly. The forests are largely tropical, with a single minor desert on the entire planet.",
         },
         { id: "lumare", name: "Lumare", type: "oceanic" },
+      ],
+    },
+    {
+      // position is a placeholder in the outer reaches of FAS territory: move it freely
+      id: "moverna", name: "Moverna System", x: 1281, y: 821, faction: "fas",
+      desc: "A remote system on the edge of Federation territory, home to the penal world Morgas.",
+      bodies: [
+        { id: "moverna-star", name: "Moverna", type: "sun" },
+        {
+          id: "morgas", name: "Morgas", type: "desert",
+          desc: "The Federation's prison world: a remote desert where inmates mine and manufacture in buried, privately run penitentiaries.",
+          details: {
+            "Type": "Planet",
+            "Function": "Prison World",
+            "Region": "Federation Territory",
+            "Sentient occupancy": "Varied",
+          },
+          lore: "Morgas is an inhospitable desert planet situated in the outer reaches of Federation territory, far removed from any systems of note. It serves as the Federation's designated prison world, housing criminals ranging from the most heinous offenders convicted by the Federal Security Committee, to petty offenders transferred into its custody by member states governments.\n\nNaturally, as the Federation's only publicly acknowledged penal world, it accommodates a vast and diverse prison population, drawn from nearly every planet under the FAS. To meet this demand, countless penitentiaries are scattered across its surface, each tailored to the particular needs and security requirements of its inmates. Almost all of these facilities are privately operated, predominantly by companies originating from the Pentarchy.\n\nForced labor is commonplace throughout Morgas's prisons. Inmates rotate tirelessly between unskilled manufacturing and subterranean mining, from extracting rare minerals found in relative abundance beneath the planet's surface, to developing hardware that is shipped all across FAS territory, including to the Pentarchy itself. The FPA's shoddy excuse for this inhumane practice justifies it as a form of rehabilitation that builds character, lazily tied together with the promise of sentence reductions. In practice, these seldom materialize.\n\nFor the corporations operating on Morgas, the arrangement is immensely lucrative, particularly when supplemented by clandestine dealings with corrupt officials from unscrupulous member states, who use the facilities to quietly dispose of political dissidents and other inconvenient individuals.\n\nBesides its isolation, Morgas was selected for its unforgiving environmental conditions, which make escape exceedingly difficult, if not impossible. However, these same conditions also make topside development suboptimal, therefore, most facilities and infrastructure is buried deep beneath the surface.",
+        },
       ],
     },
   ],
