@@ -2,7 +2,7 @@
    COLLISION COURSE — GALAXY DATA
    Edit this file to add to the map.
    ----------------------------------------------------------------
-   The map is a 2000 x 2000 grid. (1000, 1000) is the galactic core.
+   The map is 2000 x 1251: the pixels of the collision image.
 
    • factions  — `desc` is the short line shown in the hover toast,
                  `lore` is the full text shown when you click.
@@ -18,13 +18,18 @@
 
    On any item: `desc` = toast flavor text, `lore` = click-panel text.
    On a body: `details` = labelled facts shown in a small table.
+   On a body: `primary: true` picks the world shown when system labels are set to
+   "Primary world" (otherwise the capital, then the first terrestrial planet).
    ================================================================ */
 
 window.GALAXY = {
   name: "The Celta Galaxy",
   subtitle: "Collision Course",
-  size: 2000,
-  radius: 920,
+  // The map's coordinates are pixel positions on the collision image (2000 x 1251).
+  // Open assets/collision.webp in any image editor and read x/y off the cursor.
+  collisionImage: "assets/collision.webp",
+  mapWidth: 2000,
+  mapHeight: 1251,
   lightYearsPerUnit: 6,
 
   factions: {
@@ -61,14 +66,14 @@ window.GALAXY = {
   sectors: [
     {
       id: "nexton-core", name: "Core World Sector", faction: "nexton",
-      seed: [1180, 1020], reach: 220,
+      seed: [640, 560], reach: 200,   // placeholder until the canon territory map
       desc: "The heart of Nexton territory, home to its core worlds Patria, Nerum and Mirfair.",
     },
   ],
 
   systems: [
     {
-      id: "intima", name: "Intima System", x: 1180, y: 1020, faction: "nexton",
+      id: "intima", name: "Intima System", x: 640, y: 560, faction: "nexton",
       desc: "Home system of Nexton and its three core worlds.",
       bodies: [
         { id: "intima-star", name: "Intima", type: "sun" },

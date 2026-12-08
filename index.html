@@ -18,16 +18,22 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
 
   #map { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 50%, #0b0e22 0%, #04050b 70%); }
-  #stars, #galaxy { position: absolute; left: 0; top: 0; pointer-events: none; }
-  #galaxy { transform-origin: 0 0; }
+  #stars { position: absolute; left: 0; top: 0; pointer-events: none; }
+  /* Galaxy view backdrop: fades in as the collision image fades out */
+  #deep { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #000 url("assets/starfield.jpg") repeat; background-size: 700px 700px; }
+  #collision-img { pointer-events: none; }
   #svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   #svg.dragging { cursor: grabbing; }
 
   /* ---------- map elements ---------- */
-  .sector path { stroke-width: 1.2; vector-effect: non-scaling-stroke; fill-opacity: 0.1; stroke-opacity: 0.5; transition: fill-opacity .2s, stroke-opacity .2s; }
-  .sector:hover path, .sector.hl path { fill-opacity: 0.22; stroke-opacity: 0.95; }
-  .sector.dim path { fill-opacity: 0.02; stroke-opacity: 0.12; }
-  .sector-label { font: 600 22px var(--sans); letter-spacing: 0.3em; text-transform: uppercase; text-anchor: middle; pointer-events: none; fill-opacity: 0.45; transition: opacity .3s; }
+  /* --sf / --ss / --sl are set from the zoom level in apply() */
+  .sector path { stroke-width: 1.2; vector-effect: non-scaling-stroke; fill-opacity: var(--sf, .1); stroke-opacity: var(--ss, .5); transition: fill-opacity .2s, stroke-opacity .2s; }
+  .sector:hover path, .sector.hl path { fill-opacity: calc(var(--sf, .1) + .1); stroke-opacity: calc(var(--ss, .5) + .3); }
+  .sector.dim path { fill-opacity: 0.02; stroke-opacity: 0.1; }
+  #l-sectorlabels { opacity: var(--sl, 1); }
+  .sector-label { font: 600 22px var(--sans); letter-spacing: 0.3em; text-transform: uppercase; text-anchor: middle; pointer-events: none; fill-opacity: 0.6; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 4px; }
+  #l-systems { opacity: var(--sy, 1); }
+  .no-sys #l-systems { pointer-events: none; }
 
   .phen ellipse { opacity: 0.55; transition: opacity .2s; }
   .phen:hover ellipse { opacity: 0.9; }
@@ -53,7 +59,6 @@
   .orbits { display: none; }
   .expanded .orbits { display: inline; }
   .expanded .compact { display: none; }
-  .near .sector-label { opacity: 0.3; }
   .hide-sectors #l-sectors, .hide-sectors #l-sectorlabels { display: none; }
   .hide-lanes #l-lanes { display: none; }
   .hide-labels .label, .hide-labels .sector-label { display: none; }
@@ -79,6 +84,11 @@
   .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
   .toggles label { display: flex; gap: 7px; align-items: center; cursor: pointer; color: #c7cde0; }
   .toggles input { accent-color: #4f9dff; margin: 0; }
+  .seg { display: flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.03); }
+  .seg button { flex: 1; padding: 5px 6px; font: 500 12px var(--sans); color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  .seg button.on { background: rgba(255,255,255,.1); color: var(--ink); }
+  .seg button:hover:not(.on) { color: var(--ink); }
+  #zoomlevel { margin-top: 10px; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
 
   #controls { position: fixed; right: 26px; bottom: 26px; display: flex; flex-direction: column; gap: 6px; }
   #controls button { width: 38px; height: 38px; font: 500 18px var(--sans); color: var(--ink); cursor: pointer; }
@@ -132,12 +142,17 @@
 <body>
 <div id="map">
   <canvas id="stars"></canvas>
-  <canvas id="galaxy"></canvas>
+  <div id="deep"></div>
   <svg id="svg">
     <defs>
       <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+      <radialGradient id="edgefade" cx="50%" cy="50%" r="50%">
+        <stop offset="0.72" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+      </radialGradient>
+      <mask id="edgemask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#edgefade)"/></mask>
     </defs>
     <g id="world">
+      <image id="collision-img" mask="url(#edgemask)" preserveAspectRatio="none"/>
       <g id="l-sectors"></g>
       <g id="l-sectorlabels"></g>
       <g id="l-phen"></g>
@@ -157,6 +172,11 @@
 <aside id="legend" class="card">
   <h3>Factions</h3><div id="factions"></div>
   <div id="lanelegend"><h3>Lanes</h3><div id="lanetypes"></div></div>
+  <h3>System labels</h3>
+  <div class="seg" id="namemode">
+    <button data-mode="system" class="on">System</button>
+    <button data-mode="primary">Primary world</button>
+  </div>
   <h3>Layers</h3>
   <div class="toggles">
     <label><input type="checkbox" data-layer="hide-sectors" checked> Sectors</label>
@@ -164,6 +184,7 @@
     <label><input type="checkbox" data-layer="hide-labels" checked> Labels</label>
     <label><input type="checkbox" data-layer="hide-phen" checked> Phenomena</label>
   </div>
+  <div id="zoomlevel"></div>
 </aside>
 
 <div id="controls">
@@ -180,7 +201,7 @@
 (() => {
   const G = window.GALAXY;
   G.sectors = G.sectors || []; G.systems = G.systems || []; G.lanes = G.lanes || []; G.phenomena = G.phenomena || [];
-  const S = G.size, C = S / 2;
+  const W = G.mapWidth, H = G.mapHeight; // map units = pixels of the collision image
   const NS = "http://www.w3.org/2000/svg";
   const $ = id => document.getElementById(id);
   const svg = $("svg"), world = $("world");
@@ -220,7 +241,7 @@
   const secById = {};
   G.sectors.forEach(s => {
     secById[s.id] = s; s.systems = [];
-    let poly = circlePoly(C, C, G.radius);
+    let poly = [[0, 0], [W, 0], [W, H], [0, H]];
     G.sectors.forEach(o => {
       if (o === s) return;
       const nx = o.seed[0] - s.seed[0], ny = o.seed[1] - s.seed[1], mx = (s.seed[0] + o.seed[0]) / 2, my = (s.seed[1] + o.seed[1]) / 2;
@@ -296,12 +317,14 @@
     const hasCapital = sys.bodies.some(b => b.capital);
     const g = el("g", { class: "sys", "data-kind": "system", "data-id": sys.id }, $("l-systems"));
 
+    // compact marker: a small dot, as seen from the Galaxy view
     const compact = el("g", { class: "compact" }, g);
-    el("circle", { class: "glow", r: 15, fill: starColor }, compact);
-    el("circle", { class: "core", r: hasCapital ? 6 : 4.5, fill: starColor }, compact);
-    el("circle", { class: "ring", r: hasCapital ? 11 : 8, stroke: fc, "stroke-opacity": .85 }, compact);
-    el("circle", { r: 14, fill: "transparent" }, compact);
-    el("text", { class: "label", y: 26 }, compact).textContent = sys.name;
+    el("circle", { class: "glow", r: 9, fill: starColor }, compact);
+    el("circle", { class: "core", r: hasCapital ? 4 : 3, fill: starColor }, compact);
+    el("circle", { class: "ring", r: hasCapital ? 7.5 : 6, stroke: fc, "stroke-opacity": .85 }, compact);
+    el("circle", { r: 12, fill: "transparent" }, compact);
+    sys.labelNode = el("text", { class: "label", y: 21 }, compact);
+    sys.primary = sys.bodies.find(b => b.primary) || sys.bodies.find(b => b.capital) || sys.bodies.find(b => b.type === "terrestrial") || sys.star;
 
     const orbits = el("g", { class: "orbits", transform: "scale(1.6)" }, g);
     const planets = sys.bodies.filter(b => b !== sys.star);
@@ -330,8 +353,27 @@
     sys.node = g;
   });
 
-  /* ---------------- canvases: far stars + galaxy texture ---------------- */
-  const starsCv = $("stars"), galCv = $("galaxy");
+  /* ---------------- system label mode: system name or primary world ---------------- */
+  let nameMode = localStorage.getItem("nameMode") || "system";
+  function renderNames() {
+    G.systems.forEach(sys => {
+      sys.labelNode.textContent = nameMode === "primary" && sys.primary ? sys.primary.name : (sys.star?.name || sys.name);
+    });
+    document.querySelectorAll("#namemode button").forEach(b => b.classList.toggle("on", b.dataset.mode === nameMode));
+  }
+  $("namemode").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    nameMode = b.dataset.mode; localStorage.setItem("nameMode", nameMode); renderNames();
+  });
+  renderNames();
+
+  /* ---------------- collision image ---------------- */
+  const img = $("collision-img");
+  img.setAttribute("href", G.collisionImage);
+  img.setAttribute("width", W); img.setAttribute("height", H);
+
+  /* ---------------- far stars (screen space, behind everything) ---------------- */
+  const starsCv = $("stars");
   function paintStars() {
     const dpr = devicePixelRatio || 1, w = innerWidth, h = innerHeight;
     starsCv.width = w * dpr; starsCv.height = h * dpr; starsCv.style.width = w + "px"; starsCv.style.height = h + "px";
@@ -342,63 +384,46 @@
       g.fillRect(r() * w, r() * h, r() < 0.93 ? 1 : 1.8, r() < 0.93 ? 1 : 1.8);
     }
   }
-  function paintGalaxy() {
-    galCv.width = galCv.height = S;
-    const g = galCv.getContext("2d"), r = rng(7), gauss = () => (r() + r() + r() - 1.5) / 1.5;
-    const grd = g.createRadialGradient(C, C, 0, C, C, G.radius * 1.05);
-    grd.addColorStop(0, "rgba(255,232,190,0.85)");
-    grd.addColorStop(0.05, "rgba(255,200,150,0.45)");
-    grd.addColorStop(0.2, "rgba(170,130,220,0.14)");
-    grd.addColorStop(0.6, "rgba(70,90,180,0.07)");
-    grd.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = grd; g.fillRect(0, 0, S, S);
-    g.globalCompositeOperation = "lighter";
-    const arms = 4, wind = 1.5, r0 = 50;
-    for (let i = 0; i < 900; i++) {
-      const arm = i % arms, t = Math.pow(r(), 0.8), rad = r0 + t * (G.radius - r0);
-      const a = arm * Math.PI * 2 / arms + Math.log(rad / r0) * wind + gauss() * 0.28;
-      const x = C + Math.cos(a) * rad, y = C + Math.sin(a) * rad, s = 25 + r() * 55;
-      const c = r() < 0.5 ? "110,120,255" : r() < 0.6 ? "200,110,255" : "255,150,170";
-      const dg = g.createRadialGradient(x, y, 0, x, y, s);
-      dg.addColorStop(0, `rgba(${c},0.05)`); dg.addColorStop(1, `rgba(${c},0)`);
-      g.fillStyle = dg; g.fillRect(x - s, y - s, s * 2, s * 2);
-    }
-    for (let i = 0; i < 16000; i++) {
-      const arm = i % arms, t = Math.pow(r(), 0.65), rad = r0 * 0.5 + t * (G.radius - r0 * 0.5);
-      const spread = 0.18 + 0.25 * (1 - t);
-      const a = arm * Math.PI * 2 / arms + Math.log(Math.max(rad, r0) / r0) * wind + gauss() * spread;
-      const rr = rad + gauss() * 30;
-      const x = C + Math.cos(a) * rr, y = C + Math.sin(a) * rr;
-      const warm = r() < 0.25 * (1 - t) + 0.08;
-      g.fillStyle = warm ? `rgba(255,${200 + r() * 40},${150 + r() * 50},${0.35 + r() * 0.5})` : `rgba(${190 + r() * 50},${205 + r() * 40},255,${0.25 + r() * 0.55})`;
-      const sz = r() < 0.96 ? 1 + r() * 0.8 : 2 + r() * 1.5;
-      g.fillRect(x, y, sz, sz);
-    }
-    for (let i = 0; i < 3500; i++) {
-      const a = r() * Math.PI * 2, rad = Math.pow(r(), 0.5) * G.radius;
-      g.fillStyle = `rgba(220,225,255,${0.1 + r() * 0.35})`;
-      g.fillRect(C + Math.cos(a) * rad, C + Math.sin(a) * rad, 1, 1);
-    }
-  }
-  paintStars(); paintGalaxy();
+  paintStars();
 
   /* ---------------- view: pan & zoom ---------------- */
+  // Zoom levels, measured as z = zoom ÷ the zoom that fits the whole collision on screen:
+  //   z < ~1.4   Collision view   — the collision image, faint faction borders, no names
+  //   ~1.4–2.6   Galaxy view      — image fades to the deep starfield, borders stronger, names shown
+  //   ~2.6–6     Systems          — small dots for each star system
+  //   z ≥ 6      Orbit view       — each system opens into its orbits
+  // image: [start fading, fully faded]; imageFloor keeps a ghost of the collision for orientation (0 = gone)
+  const ZOOM = { names: [1.3, 1.7], image: [1.2, 3.5], imageFloor: 0.12, systems: [2.5, 3.1], expand: 6 };
   const view = { k: 1, x: 0, y: 0 };
   let minK = 0.2, maxK = 8;
   function fitView() {
-    const k = Math.min(innerWidth, innerHeight) / (G.radius * 2 + 120);
-    return { k, x: innerWidth / 2 - C * k, y: innerHeight / 2 - C * k };
+    const k = Math.min(innerWidth / W, innerHeight / H) * 0.96;
+    return { k, x: innerWidth / 2 - (W / 2) * k, y: innerHeight / 2 - (H / 2) * k };
   }
-  const expandK = () => fitView().k * 3.2;
+  const expandK = () => fitView().k * ZOOM.expand;
+  const ramp = (z, [a, b]) => Math.min(1, Math.max(0, (z - a) / (b - a)));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const deep = $("deep"), levelEl = $("zoomlevel");
   function apply() {
     world.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
-    galCv.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
     const s = 1 / Math.pow(view.k, 0.72); // markers grow gently as you zoom in
     G.systems.forEach(sys => sys.node.setAttribute("transform", `translate(${sys.x},${sys.y}) scale(${s})`));
-    const fit = fitView().k;
-    svg.classList.toggle("near", view.k > fit * 2.5);
-    const exp = view.k >= expandK();
+
+    const z = view.k / fitView().k;
+    const tImg = ramp(z, ZOOM.image), tNames = ramp(z, ZOOM.names), tSys = ramp(z, ZOOM.systems);
+    const tDeepIn = ramp(z, [ZOOM.expand * 0.8, ZOOM.expand * 1.4]); // borders soften again inside a system
+    img.style.opacity = lerp(1, ZOOM.imageFloor, tImg);
+    deep.style.opacity = tImg;
+    deep.style.backgroundPosition = `${view.x * 0.15}px ${view.y * 0.15}px`;
+    const st = svg.style;
+    st.setProperty("--sf", (lerp(0.05, 0.16, tNames) * (1 - 0.6 * tDeepIn)).toFixed(3));
+    st.setProperty("--ss", (lerp(0.22, 0.75, tNames) * (1 - 0.5 * tDeepIn)).toFixed(3));
+    st.setProperty("--sl", (tNames * (1 - 0.7 * tDeepIn)).toFixed(3));
+    st.setProperty("--sy", tSys.toFixed(3));
+    svg.classList.toggle("no-sys", tSys < 0.4);
+    const exp = z >= ZOOM.expand;
     if (exp !== svg.classList.contains("expanded")) { svg.classList.toggle("expanded", exp); hideToast(); }
+    levelEl.textContent = exp ? "Orbit view" : z < ZOOM.image[0] + 0.3 ? "Collision view" : "Galaxy view";
   }
   function zoomAt(sx, sy, f) {
     const k2 = Math.min(maxK, Math.max(minK, view.k * f)); f = k2 / view.k;
