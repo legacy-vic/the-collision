@@ -27,6 +27,7 @@
 
    On any item: `desc` = toast flavor text, `lore` = click-panel text.
    On a body: `details` = labelled facts shown in a small table.
+   On a body: `aka: ["Other name"]` lists other names; search finds them too.
    On a body: `primary: true` picks the world shown when system labels are set to
    "Primary world" (otherwise the capital, then the first terrestrial planet).
    ================================================================ */
@@ -179,8 +180,8 @@ window.GALAXY = {
             "Pem Prime's tight restrictions on development has artificially restricted the planet's population to the very richest of Federation society, from top media icons to business moguls, as residential units have become invaluable assets as a result. Naturally, of course, the politicians reserve exclusive rights on the planet, such as guaranteed accommodation for the duration of their tenure. Overtime, access to the planet has become more restrictive for non-residents to boot.",
         },
         {
-          // Listed as "Loth" in the Prismare System list; Lothlir's own note gives its system as "Loth".
-          id: "lothlir", name: "Lothlir", type: "terrestrial", color: "#4fbf7a",
+          // Lothlir and "Loth" are the same planet (Loth in the Prismare System list).
+          id: "lothlir", name: "Lothlir", aka: ["Loth"], type: "terrestrial", color: "#4fbf7a",
           desc: "A docile, sterile eco-world of seven vast green cities, where its predators survive only in museums.",
           details: {
             "Function": "Core World",

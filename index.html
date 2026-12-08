@@ -579,7 +579,7 @@
       return {
         accent: f ? f.color : bodyColor(b), title: b.name, flavor: b.desc, lore: b.lore,
         kicker: `${esc(typeLabel(b))}${f ? ` <span>· ${esc(f.name)}</span>` : ""}`,
-        meta: [["System", s.name], ...Object.entries(b.details || {})],
+        meta: [b.aka?.length && ["Also called", b.aka.join(", ")], ["System", s.name], ...Object.entries(b.details || {})],
         lists: [[s.name, s.bodies.filter(x => x !== b).map(x => item("body", x, x.name, bodyColor(x), typeLabel(x)))]],
         system: s, selected: b.id,
         focus: [s.x, s.y, fitView().k * 12],
@@ -728,7 +728,7 @@
 
   /* ---------------- search ---------------- */
   const index = [
-    ...G.systems.flatMap(s => s.bodies.map(b => item("body", b, b.name, bodyColor(b), typeLabel(b) + " · " + s.name))),
+    ...G.systems.flatMap(s => s.bodies.map(b => ({ ...item("body", b, b.name, bodyColor(b), typeLabel(b) + " · " + s.name), aka: b.aka || [] }))),
     ...G.systems.map(s => item("system", s, s.name, facColor(s.faction), "Star System")),
     ...G.sectors.map(s => item("sector", s, s.name, facColor(s.faction), "Sector" + (fac(s.faction) ? " · " + (fac(s.faction).short || fac(s.faction).name) : ""))),
     ...(G.galaxy ? [{ kind: "galaxy", id: "galaxy", name: G.galaxy.name, note: "Galaxy", color: "#f3f5fb" }] : []),
@@ -740,7 +740,7 @@
   let cursor = 0, hits = [];
   function renderResults() {
     const term = q.value.trim().toLowerCase();
-    hits = term ? index.filter(it => it.name.toLowerCase().includes(term)).slice(0, 8) : [];
+    hits = term ? index.filter(it => [it.name, ...(it.aka || [])].some(n => n.toLowerCase().includes(term))).slice(0, 8) : [];
     cursor = Math.min(cursor, Math.max(0, hits.length - 1));
     results.innerHTML = hits.map((it, i) => `<li class="${i === cursor ? "on" : ""}" data-i="${i}"><span class="sw" style="color:${it.color};background:${it.color}"></span>${esc(it.name)}<small>${esc(it.note)}</small></li>`).join("");
   }
