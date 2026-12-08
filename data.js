@@ -523,10 +523,10 @@ window.GALAXY = {
       ],
     },
     {
-      // a world with no known system yet; eastern FAS territory (position is approximate)
-      id: "cantor-sys", name: "Cantor", x: 1280, y: 843, faction: "fas",
+      // a world with no known system yet; western side of FAS territory (position is approximate)
+      id: "cantor-sys", name: "Cantor", x: 1230, y: 838, faction: "fas",
       bodies: [
-        { id: "cantor", name: "Cantor", type: "planet", desc: "A Federation world on the eastern side of FAS territory, at the far end of the Cantarthian Pass." },
+        { id: "cantor", name: "Cantor", type: "planet", desc: "A Federation world on the western side of FAS territory, at the far end of the Cantarthian Pass." },
       ],
     },
   ],
@@ -536,7 +536,7 @@ window.GALAXY = {
     {
       // a winding route: `path` is a list of [x, y] points (drawn as a smooth curve), `width` its breadth
       id: "cantarthian-pass", name: "Cantarthian Pass", kind: "Passage", color: "#9fe3ff", width: 3,
-      path: [[1255,824], [1248,829], [1245,836], [1248,843], [1256,847], [1264,845], [1270,840], [1276,838], [1280,842]],
+      path: [[1256,824], [1263,829], [1263,837], [1257,843], [1249,845], [1243,840], [1239,834], [1234,833], [1231,837]],
       desc: "A winding route through Federation space, from Pem Prime past Wexis III and around to Cantor.",
     },
   ],
