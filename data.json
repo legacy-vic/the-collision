@@ -75,7 +75,8 @@
           "kind":"Executive",
           "desc":"Nexton's chief executive, above the board. With the Director of Armed Affairs and the Grand Marshal, the only ones who may command A-Class AEGIS.",
           "source":"Nexton military record",
-          "aka":["Acting CEO"]
+          "aka":["Acting CEO"],
+          "seat":"patria"
         },
         {
           "id":"ceo-children",
