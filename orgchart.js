@@ -5,7 +5,7 @@
   const MAP = window.MAP;
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const NS = "http://www.w3.org/2000/svg";
-  const GAP_X = 34, GAP_Y = 74, ROOT_GAP = 96, PAD = 40;
+  const GAP_X = 52, GAP_Y = 74, ROOT_GAP = 96, PAD = 40;
 
   const css = document.createElement("style");
   css.textContent = `
@@ -123,19 +123,18 @@
     for (const o of orgs) (o.parent && byId[o.parent] && !cycles(o, byId) ? byId[o.parent].kids : roots).push(byId[o.id]);
 
     // tidy tree: each subtree as wide as its children, parents centred over them, rows by depth
-    const rowH = [];
-    const measure = (t, d) => { t.d = d; rowH[d] = Math.max(rowH[d] || 0, t.h); t.kids.forEach(k => measure(k, d + 1));
+    // siblings share a top edge just below their parent; the top row shares one too
+    const measure = (t, d) => { t.d = d; t.kids.forEach(k => measure(k, d + 1));
       t.span = Math.max(t.w, t.kids.reduce((s, k) => s + k.span, 0) + GAP_X * Math.max(0, t.kids.length - 1)); };
     roots.forEach(t => measure(t, 0));
-    const rowY = rowH.reduce((ys, h, i) => (ys.push(i ? ys[i - 1] + rowH[i - 1] + GAP_Y : PAD), ys), []);
-    const place = (t, left) => {
-      t.y = rowY[t.d];
+    const place = (t, left, top) => {
+      t.y = top;
       const inner = t.kids.reduce((s, k) => s + k.span, 0) + GAP_X * Math.max(0, t.kids.length - 1);
       let x = left + (t.span - inner) / 2;
-      t.kids.forEach(k => { place(k, x); x += k.span + GAP_X; });
+      t.kids.forEach(k => { place(k, x, top + t.h + GAP_Y); x += k.span + GAP_X; });
       t.x = t.kids.length ? (t.kids[0].x + t.kids[0].w / 2 + t.kids.at(-1).x + t.kids.at(-1).w / 2) / 2 - t.w / 2 : left + (t.span - t.w) / 2;
     };
-    let left = PAD; roots.forEach(t => { place(t, left); left += t.span + ROOT_GAP; });
+    let left = PAD; roots.forEach(t => { place(t, left, PAD); left += t.span + ROOT_GAP; });
     const all = Object.values(byId);
     const minX = Math.min(...all.map(t => t.x)); if (minX < PAD) all.forEach(t => t.x += PAD - minX);
     for (const t of all) { t.n.style.left = t.x + "px"; t.n.style.top = t.y + "px"; }
@@ -145,7 +144,7 @@
     // chain of command
     let edges = "";
     for (const t of all) for (const k of t.kids) {
-      const x1 = t.x + t.w / 2, y1 = t.y + t.h, x2 = k.x + k.w / 2, y2 = k.y, my = y1 + (rowY[k.d] - y1) / 2;
+      const x1 = t.x + t.w / 2, y1 = t.y + t.h, x2 = k.x + k.w / 2, y2 = k.y, my = y1 + GAP_Y / 2;
       const d = `M${x1},${y1} V${my} H${x2} V${y2 - 2}`, link = k.o.link;
       const style = link === "indirect" ? `stroke="#8d96b3" stroke-width="2.2" stroke-dasharray="0.1 6" stroke-linecap="round" marker-end="url(#org-a)"`
         : link === "suspected" ? `stroke="#d6c27a" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#org-s)"`

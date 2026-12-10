@@ -71,10 +71,18 @@
       "institutions":[
         {
           "id":"nexton-ceo",
-          "name":"Acting CEO",
+          "name":"CEO",
           "kind":"Executive",
-          "desc":"Nexton's acting chief executive: the one authority over the armed forces besides the Director.",
-          "source":"Nexton military record"
+          "desc":"Nexton's chief executive: with the Director, the one authority over the armed forces, and the only one the Mavens answer to directly.",
+          "source":"Nexton military record",
+          "aka":["Acting CEO"]
+        },
+        {
+          "id":"nexton-board",
+          "name":"Board of Directors",
+          "kind":"Board",
+          "desc":"Nexton's board. The Mavens serve it too, at the CEO's request.",
+          "source":"Nexton internal record"
         },
         {
           "id":"nexton-armed-forces",
@@ -101,7 +109,7 @@
               "name":"Marshal",
               "unit":"Their own army and fleet",
               "desc":"The authorities trusted with expanding Nexton's reach. Each Marshal has access to all of Nexton's firepower and forces, and can amass their own army and naval fleet to ensure that whatever designs they have for a planet are fulfilled. Marshals can also hand out assignments to A-Class AEGIS.",
-              "relations":[{"to":"aegis","label":"Assigns A-Class"}]
+              "relations":[{"to":"aegis-a","label":"Assigns"}]
             },
             {
               "id":"nx-admiral-general",
@@ -114,7 +122,7 @@
               "name":"Commander",
               "unit":"Fleet / division · 2–4 per admiralty or corps",
               "desc":"Commanders each govern a fleet or division, of which usually 2–4 make an admiralty or corps. Each answers to an Admiral or a General, depending on the body of forces they command. Commanders and higher can issue orders to C- and B-Class AEGIS.",
-              "relations":[{"to":"aegis","label":"Orders B & C-Class"}]
+              "relations":[{"to":"aegis-b","label":"Orders B & C"}]
             },
             {
               "id":"nx-brigadier",
@@ -143,12 +151,99 @@
           ]
         },
         {
+          "id":"defense-corps",
+          "name":"Defense Corps",
+          "kind":"Law enforcement",
+          "parent":"nexton-ceo",
+          "link":"indirect",
+          "source":"Nexton internal record",
+          "desc":"Nexton's unified law enforcement: vast in number, policing its territories, and soldiers when needed.",
+          "lore":"Nexton's answer to a need for a unified body of law enforcement. The Defense Corps recruits fairly openly, unlike AEGIS with its selective process, and holds most of the company's military backbone.\n\nIts members are often found acting as police in Nexton-governed territories, but can double as foot soldiers should the need ever arise. They are typically armed with simple melee weapons or standard-issue firearms, depending on their task and location. The Defense Corps is vast in number, and relies on that to maintain control."
+        },
+        {
+          "id":"nexton-genetics",
+          "name":"Genetics",
+          "kind":"Biology",
+          "parent":"nexton-ceo",
+          "link":"indirect",
+          "source":"Nexton internal record",
+          "desc":"The wing that handles almost everything biological, AEGIS included; its work is a mystery to all but the top of the company.",
+          "lore":"The wing of Nexton that handles almost everything biological. It worked closely with Manufacturing to bring body modifications to the populace, albeit heavily restricted and licensed.\n\nThe branch also oversaw the AEGIS program, after earlier attempts at creating an elite fighting force with androids failed and proved economically unsustainable. Almost all of its work is shrouded in red tape and non-disclosure clauses, making its projects, goals and general agenda a mystery to all but those at the top of the corporate ladder.",
+          "relations":[{"to":"nexton-rd","label":"Works with"}]
+        },
+        {
           "id":"aegis",
           "name":"AEGIS",
-          "unknown":true,
-          "kind":"Classed A, B and C",
-          "desc":"Graded into classes A, B and C. Marshals assign work to A-Class AEGIS; Commanders and above can order B- and C-Class.",
-          "source":"Nexton military record"
+          "kind":"Super soldiers",
+          "desc":"Nexton's super soldiers, both the detachment and the project that makes them: an iron fist, and a propaganda tool.",
+          "source":"Nexton military record",
+          "parent":"nexton-genetics",
+          "lore":"Both the name of the detachment and of the project that produces Nexton's super soldiers. AEGIS troopers come in three classes, A, B and C, with C the least powerful. All three are heavily physically enhanced, with heightened perception and reaction times, and their genetic alterations make them immune to almost every form of disease.\n\nThey are effective not only as an iron fist for Nexton to strike any opposition with, but also as propaganda. A-Class AEGIS in particular are often revered as heroes and portrayed as celebrities in the media: looked up to by children, and dreaded by anyone opposed to Nexton.\n\nB- and C-Class are often used as Nexton's equivalent of special forces, while A-Class are deployed less often now that warfare and catastrophic monsters have declined as Nexton has settled into the galaxy.",
+          "ranks":[
+            {
+              "id":"aegis-a",
+              "name":"A Class",
+              "unit":"A select few · each a one-man army",
+              "desc":"A small, select caste of the finest results of the AEGIS program. The odds of reaching it are extremely narrow: nearly all its members are gifted in ways that put them far, far beyond B Class, often from abnormally powerful reactions to the AEGIS genetic modification procedure.\n\nThere are rumours that some members come from more mysterious backgrounds, such as being genetically tampered with since birth or even grown in a lab. Most details about A Class are kept under lock and key on a need-to-know basis, and some aspects of their identity are a mystery even to the A Class themselves.\n\nAbilities, and at times power, differ noticeably between them. Nexton's administration considered adding another class to separate them by capability, but decided it was too risky, both for PR and for the egos of some of the more volatile A Class. Even so, every A Class is a definitive one-man army. The threat of one's deployment is often a deterrent in itself; should their boots touch the ground, there is no hesitation and no mercy, only unrelenting annihilation.\n\nVery few A Class deaths have been recorded. The media usually calls them accidents, so the details, and what could bring one about, are unknown.",
+              "relations":[{"to":"mavens","label":"Rivalry, mostly one-sided"}]
+            },
+            {
+              "id":"aegis-b",
+              "name":"B Class",
+              "unit":"Where most talented troopers stop",
+              "desc":"The stopping point for most talented AEGIS troopers, and the goal of any ambitious C Class with some common sense. What separates B from C is training, discipline and sheer determination, which unlock the potential their genetic modification gave them.\n\nMany B Class are more humble than those below them, past their 'bravado honeymoon' and settled into the AEGIS way of life. Here the image of AEGIS as one-man armies starts to drift away from myth: most B Class can handle small to medium groups of enemy infantry with minimal help.\n\nB Class know the trademark weapon of AEGIS, the Specialist Sword. With their enhanced bodies trained to their peak, they turn it from a handy melee weapon into its true nature as an all-purpose one. They seldom use firearms except where absolutely necessary, calling them unreliable or inefficient for any long-term use. Many outsiders scoff at a sword in a warzone, but seeing is believing."
+            },
+            {
+              "id":"aegis-c",
+              "name":"C Class",
+              "unit":"The most common · nearly every trooper starts here",
+              "desc":"The most common caste of AEGIS trooper: fearsome in their own right, but by no means insurmountable. They usually carry firearms for situations where melee isn't the best option, which in the eyes of some elitists is what sets them apart from the higher classes.\n\nTheir enhanced physique still makes them far greater adversaries than the Defense Corps: the average trooper can handily rip a car door from its hinges. Nearly every AEGIS trooper starts in C Class and is moved up once their capabilities are noted, though many stay in C Class for their entire careers."
+            }
+          ]
+        },
+        {
+          "id":"nexton-rd",
+          "name":"R&D / Manufacturing",
+          "kind":"Industry",
+          "parent":"nexton-ceo",
+          "link":"indirect",
+          "source":"Nexton internal record",
+          "desc":"Nexton's industrial arm: weapons, vehicles and equipment, and through countless subsidiaries, everything its citizens buy.",
+          "lore":"The industrial arm of Nexton, which produces its weaponry, vehicles and other equipment. The branch breaks down into countless small subsidiaries that also make consumer products for Nexton's citizens, such as phones, body modifications, televisions, kitchen appliances and a myriad of luxury goods.\n\nNexton's constant pursuit of expansion has led to countless factories and plantations for this branch being built wherever they are deemed necessary."
+        },
+        {
+          "id":"nexton-expansion",
+          "name":"Expansion & Spacefaring",
+          "kind":"Expansion",
+          "parent":"nexton-ceo",
+          "link":"indirect",
+          "source":"Nexton internal record",
+          "desc":"A small, rarely mentioned wing that charts Nexton's routes, plans its new cities, and 'develops' new partners.",
+          "lore":"A relatively small wing of Nexton that oversees the company's expansion into new territories. It is rarely spoken of outside board meetings and internal affairs, yet it is responsible for charting routes through space for travel and logistics, and for the urban planning of new towns and cities.\n\nIt is often a member of this department who consults a would-be business partner when Nexton extends its arm to help 'develop' a nation into something more advanced, sprinkling Nexton's own businesses into the mix along the way."
+        },
+        {
+          "id":"mavens",
+          "name":"The Mavens",
+          "kind":"Officially nonexistent",
+          "parent":"nexton-ceo",
+          "source":"Nexton internal record",
+          "desc":"Officially, this role does not exist. Unofficially, the CEO's personal hand: the best fixers in the known Collision.",
+          "lore":"Officially, this role does not exist within Nexton.\n\nUnofficially, the Mavens are the personal hand of Nexton's CEO and, at his request, the board of directors. Their existence is known only to those and to A-Class AEGIS, who have worked alongside them in very rare instances.\n\nThey are utter ghosts: little can be inferred about their role beyond the fact that they do whatever is asked of them and never leave unintended witnesses. They are the best fixers in the known Collision, conditioned to follow any order to the letter with no regard for ethics. They may have had a hand in anything to do with Nexton, from the political sector to the commercial, and possibly wet work. There is no task a Maven won't perform, except one that would jeopardise someone of equal or higher rank than whoever gave the order.\n\nThough almost none of them have undergone the gene sequencing process, they have an unspoken rivalry with A-Class AEGIS operators, whose awe-inspiring one-man-army approach contrasts sharply with the Mavens' clandestine, surgical methods. The rivalry is often one-sided, as most Mavens don't concern themselves with personal affairs beyond those with their own colleagues.\n\nHow many Mavens exist is known only to the Maven Administrator and the CEO himself, and an agent's identity is revealed only on a need-to-know basis. They likely have eyes all over the company, posing as whatever role suits the mission.",
+          "relations":[{"to":"nexton-board","label":"Serves, at the CEO's request"}],
+          "ranks":[
+            {
+              "id":"maven-administrator",
+              "name":"Maven Administrator",
+              "unit":"Knows how many Mavens there are",
+              "desc":"The only one besides the CEO who knows how many Mavens exist."
+            },
+            {
+              "id":"maven-agents",
+              "name":"Agents",
+              "unit":"Number unknown",
+              "desc":"Identities revealed only on a need-to-know basis. Likely posted throughout the company, posing as whatever role suits the mission."
+            }
+          ]
         }
       ]
     },

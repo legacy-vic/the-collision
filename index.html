@@ -774,9 +774,9 @@
     }
     if (kind === "rank") {
       const r = rankById[id], o = r.org, f = fac(o.faction), up = o.ranks[r.index - 1], down = o.ranks[r.index + 1];
-      const [first, ...rest] = (r.desc || "").split(/(?<=\.)\s+/);  // first sentence for the hover card, the rest below it
+      const [, first = r.desc, rest = ""] = /^([^\n]*?[.!?])\s+([\s\S]*)$/.exec(r.desc || "") || [];  // first sentence for the hover card, the rest below it
       return {
-        accent: f.color, title: r.name, flavor: first || (r.unknown ? "Ranks here exist but are not on record." : ""), lore: [rest.join(" "), r.lore].filter(Boolean).join("\n\n"), source: r.source || o.source, structure: [o.faction, r.id],
+        accent: f.color, title: r.name, flavor: first || (r.unknown ? "Ranks here exist but are not on record." : ""), lore: [rest, r.lore].filter(Boolean).join("\n\n"), source: r.source || o.source, structure: [o.faction, r.id],
         kicker: `Rank <span>· ${esc(o.name)}</span>`,
         meta: [r.unit && ["Commands", r.unit], up && ["Answers to", up.name]],
         lists: [["Chain of command", [up, down].filter(Boolean).map(x => item("rank", x, x.name, f.color, x === up ? "above" : "below"))],
