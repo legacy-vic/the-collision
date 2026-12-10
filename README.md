@@ -5,14 +5,19 @@ factions, lanes and phenomena for flavor-text toasts; click anything for a detai
 
 **Live site:** https://legacy-vic.github.io/the-collision/ (GitHub Pages, published from `main`; every push updates it within a minute or two).
 
+**Editor:** https://legacy-vic.github.io/the-collision/#edit edits the map in the browser. Save keeps changes on the
+`draft` branch; Publish makes them live. See [EDITING.md](EDITING.md) for setup and the data format.
+
 ## Files
 
 - `index.html` — the map itself (rendering, pan/zoom, toasts, search). No build step, no dependencies.
-- `data.js` — all of the world content. Edit this to add or change factions, sectors, planets and lanes.
+- `data.json` — all of the world content: factions, sectors, systems, planets, lanes, labels. Edit it in the editor,
+  or by hand with `tools/galaxydata.py` (keeps the editor's layout). The format is described in [EDITING.md](EDITING.md).
+- `editor.js`, `editor.css` — the in-browser editor, loaded only at `#edit`.
 
 ## Running it locally
 
-Open `index.html` in a browser, or serve the folder:
+Serve the folder (the map loads `data.json`, which browsers won't do from a plain file):
 
 ```
 python -m http.server 5517
