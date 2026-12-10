@@ -169,7 +169,49 @@
           "parent":"nexton-board",
           "source":"Nexton internal record",
           "desc":"Nexton's unified law enforcement: vast in number, policing its territories, and soldiers when needed.",
-          "lore":"Nexton's answer to a need for a unified body of law enforcement. The Defense Corps recruits fairly openly, unlike AEGIS with its selective process, and holds most of the company's military backbone.\n\nIts members are often found acting as police in Nexton-governed territories, but can double as foot soldiers should the need ever arise. They are typically armed with simple melee weapons or standard-issue firearms, depending on their task and location. The Defense Corps is vast in number, and relies on that to maintain control."
+          "lore":"Nexton's answer to a need for a unified body of law enforcement. The Defense Corps recruits fairly openly, unlike AEGIS with its selective process, and holds most of the company's military backbone.\n\nIts members are often found acting as police in Nexton-governed territories, but can double as foot soldiers should the need ever arise. They are typically armed with simple melee weapons or standard-issue firearms, depending on their task and location. The Defense Corps is vast in number, and relies on that to maintain control.",
+          "sections":[
+            {
+              "title":"Training · 40 weeks",
+              "source":"Nexton military record",
+              "text":"- Military terminology\n- Physical fitness\n- First aid\n- Teamwork & discipline\n- Map reading\n- Night training\n- Weapon & kit maintenance\n- Peacekeeping & handling civilians, including detainment\n- Military drills and live firearms training, including breach simulations and firefight training\n- Hand-to-hand exercises: martial-arts based, focused on takedowns, disarming and restraints\n- Melee weaponry training\n- Terrestrial vehicle operation & maintenance\n- Nexton's command structure & laws\n- Protection detail & risk assessment conduct\n- Explosives handling\n- NSL (Nexton Sign Language)\n\nAll new recruits (besides Commandos and Mavens) are given their first assignments on Patria, under supervision, except in a national emergency. Refresher courses may be issued in areas where they fall short."
+            },
+            {
+              "title":"Officer Training · 12 weeks",
+              "source":"Nexton military record",
+              "text":"- Leadership training\n- Communication skills\n- Strategic thinking\n- Field training\n- Graduation exams"
+            }
+          ]
+        },
+        {
+          "id":"dc-pilots",
+          "name":"Pilots",
+          "kind":"Air & space",
+          "parent":"defense-corps",
+          "source":"Nexton military record",
+          "desc":"Defense Corps troops trained to fly: the full Defense Corps curriculum, plus four weeks in aircraft and spacecraft.",
+          "sections":[
+            {
+              "title":"Training · 4 weeks",
+              "source":"Nexton military record",
+              "text":"All of the standard Defense Corps curriculum, as well as:\n\n- Aircraft & spacecraft operation and maintenance\n- Zero-G training & aerospace simulations"
+            }
+          ]
+        },
+        {
+          "id":"dc-commandos",
+          "name":"Commando Regiments",
+          "kind":"Commandos",
+          "parent":"defense-corps",
+          "source":"Nexton military record",
+          "desc":"The Defense Corps' commandos: survival, stealth, sabotage and lethal close combat on top of the standard curriculum.",
+          "sections":[
+            {
+              "title":"Training · 16 weeks",
+              "source":"Nexton military record",
+              "text":"All of the standard Defense Corps curriculum, as well as:\n\n- Geography\n- Extensive firearms exercises\n- Advanced hand-to-hand exercises, focused on lethal manoeuvres and debilitating opponents\n- Survival training: foraging, navigation, improvised wound treatment, improvised weaponry\n- Stealth & infiltration training\n- Sabotage training\n- Hostage situation training\n\nUnlike other recruits, Commandos don't take their first assignments on Patria."
+            }
+          ]
         },
         {
           "id":"aegis",
@@ -199,6 +241,13 @@
               "unit":"The most common · nearly every trooper starts here",
               "desc":"The most common caste of AEGIS trooper: fearsome in their own right, but by no means insurmountable. They usually carry firearms for situations where melee isn't the best option, which in the eyes of some elitists is what sets them apart from the higher classes.\n\nTheir enhanced physique still makes them far greater adversaries than the Defense Corps: the average trooper can handily rip a car door from its hinges. Nearly every AEGIS trooper starts in C Class and is moved up once their capabilities are noted, though many stay in C Class for their entire careers."
             }
+          ],
+          "sections":[
+            {
+              "title":"Training · 6 weeks",
+              "source":"Nexton military record",
+              "text":"All of the Defense Corps, Pilot and Commando curricula, but not Officer Training, as well as:\n\n- Advanced melee weaponry training, adjusted for an enhanced physique and the Specialist Sword\n- Magic classes, in defensive, restorative and offensive arcana\n\nOfficer Training is offered to those who want to become team leaders in AEGIS's squad hierarchy. The exact workshops vary with each trooper's capability, magic in particular."
+            }
           ]
         },
         {
@@ -214,13 +263,20 @@
               "id":"maven-administrator",
               "name":"Maven Administrator",
               "unit":"Knows how many Mavens there are",
-              "desc":"The only one besides the CEO who knows how many Mavens exist."
+              "desc":"The only one besides the CEO who knows how many Mavens exist. Also the only one who can grant an honorary pass, ending a new Maven's supervision early."
             },
             {
               "id":"maven-agents",
               "name":"Agents",
               "unit":"Number unknown",
-              "desc":"Identities revealed only on a need-to-know basis. Likely posted throughout the company, posing as whatever role suits the mission."
+              "desc":"Identities revealed only on a need-to-know basis. Likely posted throughout the company, posing as whatever role suits the mission. New agents work under a supervisor until they've completed four assignments or been granted an honorary pass."
+            }
+          ],
+          "sections":[
+            {
+              "title":"Training · length unknown",
+              "source":"Nexton internal record",
+              "text":"All of the standard Defense Corps, Pilot and Commando curricula, as well as:\n\n- Assassination\n- Psychology & social engineering\n- Surveillance\n- Espionage\n- IT & information security\n- Linguistics\n- Any subject relevant to where they are being sent\n\nEvery new Maven is given a supervisor until they have completed four assignments, or shown great competence: an honorary pass, which only the Administrator can grant."
             }
           ]
         },

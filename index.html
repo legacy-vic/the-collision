@@ -178,6 +178,9 @@
   #panel .lore { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: #b9c0d4; }
   #panel h4 { margin: 16px 0 6px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   #panel ul { list-style: none; margin: 0; padding: 0; }
+  #panel ul.lore-list { list-style: disc; margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: #b9c0d4; }
+  #panel ul.lore-list li { margin: 2px 0; }
+  #panel ul.lore-list li::marker { color: var(--muted); }
   #panel li a { display: flex; align-items: center; gap: 8px; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; cursor: pointer; }
   #panel li a:hover { background: rgba(255,255,255,.07); }
   #panel li a small { margin-left: auto; color: var(--muted); font-size: 11px; }
@@ -761,7 +764,7 @@
       const o = orgById[id], f = fac(o.faction), parent = orgById[o.parent], seat = bodyById[o.seat];
       const answers = o.link === "indirect" ? "Answers (indirectly) to" : o.link === "suspected" ? "Thought to answer to" : "Answers to";
       return {
-        accent: f.color, title: o.name, flavor: o.desc || (o.unknown ? "Known to exist; little else is known." : ""), lore: o.lore, source: o.source, structure: [o.faction, o.id],
+        accent: f.color, title: o.name, flavor: o.desc || (o.unknown ? "Known to exist; little else is known." : ""), lore: o.lore, source: o.source, structure: [o.faction, o.id], sections: o.sections,
         kicker: `${esc(o.kind || "Institution")} <span>· ${esc(f.short || f.name)}</span>`,
         meta: [o.aka?.length && ["Also known as", o.aka.join(", ")], parent && [answers, parent.name], seat && ["Seat", seat.name]],
         lists: [["Ranks", (o.ranks || []).map(r => item("rank", r, r.name, f.color, r.unknown ? "unknown" : ""))],
@@ -927,7 +930,11 @@
   /* ---------------- click: detail panel ---------------- */
   const panel = $("panel");
   let selectedNode = null, current = null;
-  const paras = t => t ? t.split(/\n\s*\n/).map(p => `<p class="lore">${esc(p)}</p>`).join("") : "";
+  // paragraphs split by blank lines; a paragraph whose every line starts with "- " is a bullet list
+  const paras = t => t ? t.split(/\n\s*\n/).map(p => {
+    const L = p.split("\n");
+    return L.every(l => /^\s*- /.test(l)) ? `<ul class="lore-list">${L.map(l => `<li>${esc(l.replace(/^\s*- /, ""))}</li>`).join("")}</ul>` : `<p class="lore">${esc(p)}</p>`;
+  }).join("") : "";
   function select(kind, id, fly = true) {
     if (MAP.hooks.select?.(kind, id, fly)) return;
     const d = info(kind, id);

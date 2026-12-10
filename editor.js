@@ -958,7 +958,7 @@
   function sectionsEditor(obj, key) {
     const list = objList(obj, "sections", "section", { key: key + ":sections", label: s => s.title,
       make: () => ({ title: "New section", text: "" }),
-      body: (s, box) => box.append(field(s, "title", "Title"), sourceField(s), field(s, "text", "Text", { type: "textarea", rows: 8, hint: "Separate paragraphs with a blank line." })) });
+      body: (s, box) => box.append(field(s, "title", "Title"), sourceField(s), field(s, "text", "Text", { type: "textarea", rows: 8, hint: "Separate paragraphs with a blank line. Lines starting with \"- \" make a bullet list." })) });
     return group("Extra sections", list);
   }
   const loreFields = (obj, o = {}) => [
@@ -1076,6 +1076,7 @@
               field(x, "parent", "Answers to", { type: "select", options: () => [["", "— (top level)"], ...orgs.filter(y => y !== x && !isUnder(y, x, orgs)).map(y => [y.id, y.name])] }),
               field(x, "link", "How sure", { type: "select", options: [["", "Directly"], ["indirect", "Levels between unknown"], ["suspected", "Suspected"]] })),
             field(x, "seat", "Seat (world)", { type: "select", options: bodyOpts }), ...loreFields(x),
+            sectionsEditor(x, `fac:${sel.id}:orgs:${i}`),
             h("h5", {}, "Ranks"), h("p", { class: "ed-tip" }, "A chain of command inside it, top to bottom. Add an unknown rank where the record stops."),
             objList(x, "ranks", "rank", { key: `fac:${sel.id}:orgs:${i}:ranks`, label: r => r.name + (r.unknown ? " (unknown)" : ""),
               make: () => ({ id: uniqueId(`${x.id}-rank`), name: "New rank" }),
