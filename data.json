@@ -73,7 +73,7 @@
           "id":"nexton-ceo",
           "name":"CEO",
           "kind":"Executive",
-          "desc":"Nexton's chief executive, above the board. With the Director of Armed Affairs and their Chief Commanders, the only ones who may command A-Class AEGIS.",
+          "desc":"Nexton's chief executive, above the board. With the Director of Armed Affairs and the Grand Marshal, the only ones who may command A-Class AEGIS.",
           "source":"Nexton military record",
           "aka":["Acting CEO"]
         },
@@ -114,14 +114,14 @@
               "id":"nx-grand-marshal",
               "name":"Grand Marshal",
               "unit":"Hand to the Director",
-              "desc":"Personal hand to the Director, tasked with assigning planetary conquests to Marshals. Ensures that all military operations run smoothly, so that the Director can focus on overseeing any galactic war efforts underway, such as those against the Onthrall and the Federation."
+              "desc":"Personal hand to the Director, tasked with assigning planetary conquests to Marshals. Ensures that all military operations run smoothly, so that the Director can focus on overseeing any galactic war efforts underway, such as those against the Onthrall and the Federation. With the CEO and the Director, one of only three who may command A-Class AEGIS.",
+              "relations":[{"to":"aegis-a","label":"Commands"}]
             },
             {
               "id":"nx-marshal",
               "name":"Marshal",
               "unit":"Their own army and fleet",
-              "desc":"The authorities trusted with expanding Nexton's reach. Each Marshal has access to all of Nexton's firepower and forces, and can amass their own army and naval fleet to ensure that whatever designs they have for a planet are fulfilled. Marshals can also hand out assignments to A-Class AEGIS.",
-              "relations":[{"to":"aegis-a","label":"Assigns"}]
+              "desc":"The authorities trusted with expanding Nexton's reach. Each Marshal has access to all of Nexton's firepower and forces, and can amass their own army and naval fleet to ensure that whatever designs they have for a planet are fulfilled."
             },
             {
               "id":"nx-admiral-general",
@@ -183,8 +183,8 @@
             {
               "id":"aegis-a",
               "name":"A Class",
-              "unit":"Commanded only by the CEO, the Director of Armed Affairs and their Chief Commanders",
-              "desc":"A small, select caste of the finest results of the AEGIS program. The odds of reaching it are extremely narrow: nearly all its members are gifted in ways that put them far, far beyond B Class, often from abnormally powerful reactions to the AEGIS genetic modification procedure.\n\nOnly the CEO, the Director of Armed Affairs and their Chief Commanders may command A Class.\n\nThere are rumours that some members come from more mysterious backgrounds, such as being genetically tampered with since birth or even grown in a lab. Most details about A Class are kept under lock and key on a need-to-know basis, and some aspects of their identity are a mystery even to the A Class themselves.\n\nAbilities, and at times power, differ noticeably between them. Nexton's administration considered adding another class to separate them by capability, but decided it was too risky, both for PR and for the egos of some of the more volatile A Class. Even so, every A Class is a definitive one-man army. The threat of one's deployment is often a deterrent in itself; should their boots touch the ground, there is no hesitation and no mercy, only unrelenting annihilation.\n\nVery few A Class deaths have been recorded. The media usually calls them accidents, so the details, and what could bring one about, are unknown.",
+              "unit":"Commanded only by the CEO, the Director of Armed Affairs and the Grand Marshal",
+              "desc":"A small, select caste of the finest results of the AEGIS program. The odds of reaching it are extremely narrow: nearly all its members are gifted in ways that put them far, far beyond B Class, often from abnormally powerful reactions to the AEGIS genetic modification procedure.\n\nOnly the CEO, the Director of Armed Affairs and the Grand Marshal may command A Class.\n\nThere are rumours that some members come from more mysterious backgrounds, such as being genetically tampered with since birth or even grown in a lab. Most details about A Class are kept under lock and key on a need-to-know basis, and some aspects of their identity are a mystery even to the A Class themselves.\n\nAbilities, and at times power, differ noticeably between them. Nexton's administration considered adding another class to separate them by capability, but decided it was too risky, both for PR and for the egos of some of the more volatile A Class. Even so, every A Class is a definitive one-man army. The threat of one's deployment is often a deterrent in itself; should their boots touch the ground, there is no hesitation and no mercy, only unrelenting annihilation.\n\nVery few A Class deaths have been recorded. The media usually calls them accidents, so the details, and what could bring one about, are unknown.",
               "relations":[{"to":"mavens","label":"Rivalry, mostly one-sided"}]
             },
             {
