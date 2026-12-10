@@ -132,13 +132,14 @@
 
   /* ---------------- lookups ---------------- */
   const allBodies = () => doc.systems.flatMap(s => (s.bodies || []).map(b => [b, s]));
+  const allTies = () => allOrgs().flatMap(([o]) => [...(o.relations || []), ...(o.ranks || []).flatMap(r => r.relations || [])]);
   const allOrgs = () => Object.entries(doc.factions).flatMap(([fid, f]) => (f.institutions || []).map(o => [o, fid]));
   const allMarks = () => allBodies().flatMap(([b]) => (b.landmarks || []).map(m => [m, b]));
   const sysOf = id => doc.systems.find(s => s.id === id);
   const bodyOf = id => allBodies().find(([b]) => b.id === id);
   const slug = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
   function usedIds() {
-    const ids = new Set([...doc.systems.map(s => s.id), ...allBodies().map(([b]) => b.id), ...allOrgs().map(([o]) => o.id), ...allMarks().map(([m]) => m.id),
+    const ids = new Set([...doc.systems.map(s => s.id), ...allBodies().map(([b]) => b.id), ...allOrgs().map(([o]) => o.id), ...allOrgs().flatMap(([o]) => (o.ranks || []).map(r => r.id)), ...allMarks().map(([m]) => m.id),
       ...doc.sectors.map(s => s.id), ...(doc.species || []).map(s => s.id), ...doc.phenomena.map(p => p.id), ...doc.lanes.map(l => l.id), ...doc.labels.map(l => l.id),
       ...Object.keys(doc.factions)]);
     ids.delete(undefined); return ids;
@@ -163,7 +164,7 @@
       doc.systems.forEach(s => { fix(s, "faction"); (s.bodies || []).forEach(b => fix(b, "faction")); });
       doc.sectors.forEach(s => fix(s, "faction"));
     }
-    if (kind === "org") { allOrgs().find(([o]) => o.id === from)[0].id = to; allOrgs().forEach(([o]) => fix(o, "parent")); allMarks().forEach(([m]) => fix(m, "org")); }
+    if (kind === "org") { allOrgs().find(([o]) => o.id === from)[0].id = to; allOrgs().forEach(([o]) => fix(o, "parent")); allMarks().forEach(([m]) => fix(m, "org")); allTies().forEach(t => fix(t, "to")); }
     if (kind === "landmark") allMarks().find(([m]) => m.id === from)[0].id = to;
     if (kind === "species") doc.species.find(s => s.id === from).id = to;
     if (kind === "phen") doc.phenomena.find(p => p.id === from).id = to;
@@ -489,6 +490,7 @@
     if (kind === "body") { const f = bodyOf(id); if (!f) return; sel = { kind: "system", id: f[1].id, body: id }; }
     else if (kind === "landmark") { const m = allMarks().find(([m]) => m.id === id); if (!m) return; const s = allBodies().find(([b]) => b === m[1])[1]; sel = { kind: "system", id: s.id, body: m[1].id }; }
     else if (kind === "org") { const o = allOrgs().find(([o]) => o.id === id); if (!o) return; sel = { kind: "faction", id: o[1], org: id }; }
+    else if (kind === "rank") { const o = allOrgs().find(([o]) => (o.ranks || []).some(r => r.id === id)); if (!o) return; sel = { kind: "faction", id: o[1], org: o[0].id, rank: id }; }
     else sel = { kind, id, ...extra };
     MAP.hooks.afterBuild(); inspect(); drawOverlay();
   }
@@ -871,10 +873,46 @@
         act("Change an id", () => { renameId(kind, obj.id, nid); fresh.delete(obj.id); });
       } }, "change"));
   }
+  // structure chart helpers
+  const isUnder = (y, x, orgs) => { const seen = new Set(); let p = y.parent; while (p && !seen.has(p)) { if (p === x.id) return true; seen.add(p); p = orgs.find(o => o.id === p)?.parent; } return false; };
+  function dropTies(id) { allOrgs().forEach(([o]) => [o, ...(o.ranks || [])].forEach(t => { if (t.relations) { t.relations = t.relations.filter(r => r.to !== id); if (!t.relations.length) delete t.relations; } })); }
+  function removeOrg(x, orgs) {
+    orgs.forEach(y => { if (y.parent === x.id) { if (x.parent) y.parent = x.parent; else delete y.parent; } });
+    allMarks().forEach(([m]) => { if (m.org === x.id) delete m.org; });
+    [x.id, ...(x.ranks || []).map(r => r.id)].forEach(dropTies);
+  }
+  function tiesList(holder, orgs, key) {
+    const targets = () => [["", "—"], ...orgs.flatMap(o => [[o.id, o.name], ...(o.ranks || []).map(r => [r.id, `${o.name} › ${r.name}`])]).filter(([id]) => id !== holder.id)];
+    const nameOf = id => targets().find(t => t[0] === id)?.[1] || "?";
+    return objList(holder, "relations", "tie", { key, label: r => `${r.label || "Tie"} → ${nameOf(r.to)}`,
+      make: () => ({ to: "", label: "" }),
+      body: (r, b) => b.append(field(r, "label", "Label", { placeholder: "e.g. Veto power" }), field(r, "to", "To", { type: "select", options: targets })) });
+  }
+  MAP.orgChart = Object.assign(MAP.orgChart || {}, { edit: {
+    add(fid, parentId) {
+      const f = doc.factions[fid]; let id;
+      act("Add an institution", () => { id = uniqueId("new-institution"); fresh.add(id); (f.institutions = f.institutions || []).push({ id, name: "New institution", ...(parentId ? { parent: parentId } : {}) }); }, {});
+      pick("org", id);
+    },
+    reparent(id, parentId) {
+      const hit = allOrgs().find(([o]) => o.id === id); if (!hit) return;
+      const [o, fid] = hit, orgs = doc.factions[fid].institutions;
+      if ((o.parent || null) === (parentId || null)) return;
+      const target = orgs.find(y => y.id === parentId);
+      if (target && (target === o || isUnder(target, o, orgs))) { note(`${target.name} is already under ${o.name}.`); return; }
+      act(target ? `Move ${o.name} under ${target.name}` : `Move ${o.name} to the top`, () => { if (target) o.parent = target.id; else { delete o.parent; delete o.link; } });
+    },
+    cycle(id) {
+      const o = allOrgs().find(([o]) => o.id === id)?.[0]; if (!o) return;
+      const next = { undefined: "indirect", indirect: "suspected", suspected: undefined }[o.link];
+      act(`${o.name}: ${next === "indirect" ? "levels between unknown" : next === "suspected" ? "suspected link" : "direct link"}`, () => { if (next) o.link = next; else delete o.link; });
+    },
+  } });
   const group = (title, ...kids) => h("div", { class: "ed-group" }, title ? h("h4", {}, title) : null, ...kids);
   const btn = (label, fn, cls = "") => h("button", { class: "ed-btn " + cls, onclick: fn }, label);
   const sourceField = obj => field(obj, "source", "Source", { hint: "Shown above the lore, e.g. Nexton survey" });
   // a list of objects, each in its own collapsible box
+  let scrollPart = null;  // the part of the form to bring into view once it is built
   function objList(holder, field_, title, { label, body, make, key, removeLabel = "Remove", onRemove, min = 0 }) {
     const arr = holder[field_] || [];
     const tidy = () => { if (!holder[field_]?.length && field_ !== "bodies") delete holder[field_]; };
@@ -882,6 +920,7 @@
     arr.forEach((it, i) => {
       const k = `${key}:${i}`;
       const det = h("details", { open: openParts.has(k) });
+      if (k === scrollPart) { scrollPart = null; requestAnimationFrame(() => det.scrollIntoView({ block: "start", behavior: "smooth" })); }
       det.addEventListener("toggle", () => det.open ? openParts.add(k) : openParts.delete(k));
       const tools = h("span", { class: "ed-itools" },
         i > 0 ? h("button", { title: "Move up", onclick: e => { e.preventDefault(); act(`Reorder ${title}`, () => { arr.splice(i - 1, 0, arr.splice(i, 1)[0]); }); } }, "↑") : null,
@@ -1006,7 +1045,8 @@
     if (kind === "faction") {
       curLabel = `Edit ${o.name}`;
       const shapes = MAP.asShapes(o.territory);
-      if (sel.org) { const i = (o.institutions || []).findIndex(x => x.id === sel.org); if (i >= 0) openParts.add(`fac:${sel.id}:orgs:${i}`); sel.org = null; }
+      if (sel.org) { const i = (o.institutions || []).findIndex(x => x.id === sel.org); if (i >= 0) { openParts.add(scrollPart = `fac:${sel.id}:orgs:${i}`);
+        const j = sel.rank ? (o.institutions[i].ranks || []).findIndex(r => r.id === sel.rank) : -1; if (j >= 0) openParts.add(scrollPart = `fac:${sel.id}:orgs:${i}:ranks:${j}`); } sel.org = sel.rank = null; }
       const orgs = o.institutions || [];
       const bodyOpts = () => [["", "—"], ...allBodies().map(([b, s]) => [b.id, `${b.name} · ${s.name}`])];
       insp.append(head("Faction", o.name, o.color),
@@ -1023,12 +1063,29 @@
           pairField(o, "labelAt", "Label position (map x, y)", "Blank = the centre of the territory")),
         group("Lore", ...loreFields(o)),
         sectionsEditor(o, `fac:${sel.id}`),
-        group("Institutions", objList(o, "institutions", "institution", { key: `fac:${sel.id}:orgs`, label: x => x.name,
+        group("Institutions", h("p", { class: "ed-tip" }, "The structure chart shows these as a hierarchy. Drag boxes there to move them under another; click a line to change how certain it is."),
+          h("div", { class: "ed-row" }, btn("Open the structure chart", () => MAP.orgChart.open(sel.id))),
+          objList(o, "institutions", "institution", { key: `fac:${sel.id}:orgs`, label: x => x.name + (x.kind ? ` · ${x.kind}` : ""),
           make: () => { const x = { id: uniqueId("new-institution"), name: "New institution" }; fresh.add(x.id); return x; },
-          onRemove: x => { orgs.forEach(y => { if (y.parent === x.id) delete y.parent; }); allMarks().forEach(([m]) => { if (m.org === x.id) delete m.org; }); },
-          body: (x, box) => box.append(nameField(x, "org"), idRow(x, "org"), field(x, "aka", "Also known as", { type: "list" }),
-            field(x, "parent", "Part of", { type: "select", options: () => [["", "—"], ...orgs.filter(y => y !== x).map(y => [y.id, y.name])] }),
-            field(x, "seat", "Seat (world)", { type: "select", options: bodyOpts }), ...loreFields(x)) })),
+          onRemove: x => removeOrg(x, orgs),
+          body: (x, box, i) => box.append(nameField(x, "org"), idRow(x, "org"),
+            field(x, "kind", "Kind", { hint: "Shown on its box, e.g. Military, Science, Legislature. A kind like Law or Charter draws it as a document." }),
+            field(x, "aka", "Also known as", { type: "list" }),
+            field(x, "unknown", "Known only to exist", { type: "checkbox", hint: "Drawn as a dashed box: a placeholder to fill in later." }),
+            h("div", { class: "ed-row2" },
+              field(x, "parent", "Answers to", { type: "select", options: () => [["", "— (top level)"], ...orgs.filter(y => y !== x && !isUnder(y, x, orgs)).map(y => [y.id, y.name])] }),
+              field(x, "link", "How sure", { type: "select", options: [["", "Directly"], ["indirect", "Levels between unknown"], ["suspected", "Suspected"]] })),
+            field(x, "seat", "Seat (world)", { type: "select", options: bodyOpts }), ...loreFields(x),
+            h("h5", {}, "Ranks"), h("p", { class: "ed-tip" }, "A chain of command inside it, top to bottom. Add an unknown rank where the record stops."),
+            objList(x, "ranks", "rank", { key: `fac:${sel.id}:orgs:${i}:ranks`, label: r => r.name + (r.unknown ? " (unknown)" : ""),
+              make: () => ({ id: uniqueId(`${x.id}-rank`), name: "New rank" }),
+              onRemove: r => dropTies(r.id),
+              body: (r, b2, j) => b2.append(field(r, "name", "Name"), field(r, "unit", "Commands", { hint: "e.g. Brigade · 4 per division" }),
+                field(r, "unknown", "Not on record (placeholder)", { type: "checkbox" }),
+                field(r, "desc", "Description", { type: "textarea", rows: 4 }), sourceField(r),
+                h("h5", {}, "Other ties"), tiesList(r, orgs, `fac:${sel.id}:orgs:${i}:ranks:${j}:ties`)) }),
+            h("h5", {}, "Other ties"), h("p", { class: "ed-tip" }, "Links that aren't chain of command, e.g. Veto power, Established. Drawn as red dashed arrows."),
+            tiesList(x, orgs, `fac:${sel.id}:orgs:${i}:ties`)) })),
         authorNote(o),
         del("this faction", () => { delete doc.factions[sel.id]; }));
       return;

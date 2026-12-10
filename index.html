@@ -161,7 +161,7 @@
   .hint { margin-top: 8px; font-size: 10.5px; color: var(--muted); letter-spacing: .05em; }
 
   /* ---------- detail panel ---------- */
-  #panel { position: fixed; top: 80px; right: 26px; width: 340px; max-height: calc(100vh - 240px); overflow: auto; padding: 18px 20px 20px;
+  #panel { z-index: 9; position: fixed; top: 80px; right: 26px; width: 340px; max-height: calc(100vh - 240px); overflow: auto; padding: 18px 20px 20px;
            transform: translateX(20px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   #panel.open { transform: none; opacity: 1; pointer-events: auto; }
   #panel .t-title { font-size: 26px; }
@@ -271,7 +271,7 @@
   // and calls MAP.load() again after every change. Everything that depends on the data lives in build().
   const MAP = window.MAP = { hooks: {} };
   let G, W = 2000, H = 1251, BT = {};
-  let sysById = {}, bodyById = {}, secById = {}, orgById = {}, markById = {}, spById = {}, laneById = {}, labelById = {};
+  let sysById = {}, bodyById = {}, secById = {}, orgById = {}, rankById = {}, markById = {}, spById = {}, laneById = {}, labelById = {};
   let regionsByFaction = {}, regionLabels = [], freeLabels = [], index = [];
 
   const fac = id => (id && G.factions[id]) || null;
@@ -422,8 +422,9 @@
       l.shape = laneShape(l, l.A, l.B);
       l.ly = Math.round(pathLength(flatten(l.shape)) * (G.lightYearsPerUnit || 1));
     });
-    orgById = {}; markById = {}; spById = {};
-    for (const [fid, f] of Object.entries(G.factions)) (f.institutions || []).forEach(o => { orgById[o.id] = o; o.faction = fid; });
+    orgById = {}; rankById = {}; markById = {}; spById = {};
+    for (const [fid, f] of Object.entries(G.factions)) (f.institutions || []).forEach(o => { orgById[o.id] = o; o.faction = fid;
+      (o.ranks || []).forEach((r, i) => { r.id = r.id || `${o.id}-rank-${i + 1}`; rankById[r.id] = r; r.org = o; r.index = i; }); });
     G.systems.forEach(s => s.bodies.forEach(b => (b.landmarks || []).forEach(m => { markById[m.id] = m; m.body = b; })));
     G.species.forEach(sp => { spById[sp.id] = sp; sp.worlds = (sp.homeworlds || []).map(id => bodyById[id]).filter(Boolean); });
 
@@ -518,8 +519,9 @@
     img.setAttribute("width", W); img.setAttribute("height", H);
     buildLegend();
     buildIndex();
-    MAP.ids = { sysById, bodyById, secById, orgById, markById, spById, laneById, labelById };
+    MAP.ids = { sysById, bodyById, secById, orgById, rankById, markById, spById, laneById, labelById };
     MAP.hooks.afterBuild?.();
+    MAP.orgChart?.refresh();
   }
 
   // smooth curve through points (Catmull-Rom as cubic Béziers) — for passes still given as a point list
@@ -757,13 +759,29 @@
     }
     if (kind === "org") {
       const o = orgById[id], f = fac(o.faction), parent = orgById[o.parent], seat = bodyById[o.seat];
+      const answers = o.link === "indirect" ? "Answers (indirectly) to" : o.link === "suspected" ? "Thought to answer to" : "Answers to";
       return {
-        accent: f.color, title: o.name, flavor: o.desc, lore: o.lore, source: o.source, kicker: `Institution <span>· ${esc(f.short || f.name)}</span>`,
-        meta: [o.aka?.length && ["Also known as", o.aka.join(", ")], parent && ["Part of", parent.name], seat && ["Seat", seat.name]],
-        lists: [["Divisions", Object.values(orgById).filter(x => x.parent === o.id).map(x => item("org", x, x.name, f.color, "Institution"))],
+        accent: f.color, title: o.name, flavor: o.desc || (o.unknown ? "Known to exist; little else is known." : ""), lore: o.lore, source: o.source, structure: [o.faction, o.id],
+        kicker: `${esc(o.kind || "Institution")} <span>· ${esc(f.short || f.name)}</span>`,
+        meta: [o.aka?.length && ["Also known as", o.aka.join(", ")], parent && [answers, parent.name], seat && ["Seat", seat.name]],
+        lists: [["Ranks", (o.ranks || []).map(r => item("rank", r, r.name, f.color, r.unknown ? "unknown" : ""))],
+                ["Branches", Object.values(orgById).filter(x => x.parent === o.id).map(x => item("org", x, x.name, f.color, x.kind || "Institution"))],
+                ["Ties", ties(o.id, (o.ranks || []).map(r => r.id))],
                 ["Places", Object.values(markById).filter(m => m.org === o.id).map(m => item("landmark", m, m.name, f.color, m.kind))],
                 ["Faction", [{ kind: "faction", id: o.faction, name: f.name, color: f.color }]]],
         focus: seat && [seat.system.x, seat.system.y, fitView().k * 12],
+      };
+    }
+    if (kind === "rank") {
+      const r = rankById[id], o = r.org, f = fac(o.faction), up = o.ranks[r.index - 1], down = o.ranks[r.index + 1];
+      const [first, ...rest] = (r.desc || "").split(/(?<=\.)\s+/);  // first sentence for the hover card, the rest below it
+      return {
+        accent: f.color, title: r.name, flavor: first || (r.unknown ? "Ranks here exist but are not on record." : ""), lore: [rest.join(" "), r.lore].filter(Boolean).join("\n\n"), source: r.source || o.source, structure: [o.faction, r.id],
+        kicker: `Rank <span>· ${esc(o.name)}</span>`,
+        meta: [r.unit && ["Commands", r.unit], up && ["Answers to", up.name]],
+        lists: [["Chain of command", [up, down].filter(Boolean).map(x => item("rank", x, x.name, f.color, x === up ? "above" : "below"))],
+                ["Ties", ties(r.id, [])],
+                ["Part of", [item("org", o, o.name, f.color, o.kind)]]],
       };
     }
     if (kind === "landmark") {
@@ -829,8 +847,8 @@
       return {
         accent: f.color, title: f.name, flavor: f.desc || (f.pending ? "Lore coming soon." : ""), pending: !f.desc && f.pending, lore: f.lore, source: f.source, kicker: "Faction",
         meta: [capital && ["Capital", capital.name], ["Sectors", secs.length], ["Systems", syss.length]],
-        sections: f.sections,
-        lists: [["Institutions", (f.institutions || []).filter(o => !o.parent).map(o => item("org", o, o.name, f.color, o.aka?.[0]))],
+        sections: f.sections, structure: (f.institutions || []).length || MAP.editing ? [id] : null,
+        lists: [["Institutions", (f.institutions || []).filter(o => !o.parent || !orgById[o.parent]).map(o => item("org", o, o.name, f.color, o.kind || o.aka?.[0]))],
                 ["Territory", secs.map(s => item("sector", s, s.name, f.color, s.systems.length + " systems"))],
                 ["Systems", syss.map(s => item("system", s, s.name, f.color, s.sector?.name))]],
         focus: f.polys && boundsFocus(f.polys),
@@ -863,6 +881,18 @@
     }
   }
   MAP.info = info;
+  // other ties (veto power, established...) to and from an institution or rank
+  function ties(id, also) {
+    const mine = new Set([id, ...also]), out = [], name = x => orgById[x] ? ["org", orgById[x]] : rankById[x] ? ["rank", rankById[x]] : null;
+    const color = x => fac((x.org || x).faction).color;
+    for (const src of [...Object.values(orgById), ...Object.values(rankById)]) for (const rel of src.relations || []) {
+      const from = mine.has(src.id), to = mine.has(rel.to);
+      if (from === to) continue;
+      const other = name(from ? rel.to : src.id); if (!other) continue;
+      out.push(item(other[0], other[1], other[1].name, color(other[1]), (from ? "→ " : "← ") + (rel.label || "")));
+    }
+    return out;
+  }
   const metaHTML = m => { m = m.filter(Boolean); return m.length ? `<dl class="meta">${m.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""; };
   const flavorHTML = d => d.flavor ? `<p class="flavor${d.pending ? " pending" : ""}">${esc(d.flavor)}</p>` : "";
 
@@ -892,6 +922,7 @@
   }
   function hideToast() { hovered = null; toast.classList.remove("show"); }
   MAP.hideToast = hideToast;
+  MAP.hover = hover;
 
   /* ---------------- click: detail panel ---------------- */
   const panel = $("panel");
@@ -911,6 +942,7 @@
       + (d.system ? orrery(d.system, d.selected) : "")
       + flavorHTML(d)
       + (d.site ? `<a class="sitelink" style="--accent:${d.accent}" href="${esc(d.site.url)}" target="_blank" rel="noopener"><span><b>${esc(d.site.label)}</b><small>${esc(d.site.note || "Opens in a new tab")}</small></span><span class="arrow">↗</span></a>` : "")
+      + (d.structure && MAP.orgChart?.factionId !== d.structure[0] ? `<a class="sitelink structlink" style="--accent:${d.accent}" data-structure="${esc(d.structure.join(":"))}"><span><b>${kind === "faction" ? "Structure" : "See it in the structure"}</b><small>${kind === "faction" ? "How it is organised, as far as is known" : "Where it sits in " + esc(fac(d.structure[0]).short || fac(d.structure[0]).name) + "'s hierarchy"}</small></span><span class="arrow">→</span></a>` : "")
       + (d.source && (d.lore || d.sections?.length) ? `<div class="source" style="--accent:${d.accent}"><span>Source</span>${esc(d.source)}</div>` : "")
       + paras(d.lore)
       + (d.sections || []).map(sec => `<h4>${esc(sec.title)}</h4>${sec.source ? `<div class="source" style="--accent:${d.accent}"><span>Source</span>${esc(sec.source)}</div>` : ""}${paras(sec.text)}`).join("")
@@ -925,7 +957,8 @@
   Object.assign(MAP, { select, closePanel, orrery });
   $("close").onclick = closePanel;
   panel.addEventListener("click", e => {
-    const a = e.target.closest("[data-go]"); if (a) { const [k, id] = a.dataset.go.split(":"); select(k, id); return; }
+    const st = e.target.closest("[data-structure]"); if (st) { const [f, id] = st.dataset.structure.split(":"); MAP.orgChart.open(f, id); return; }
+    const a = e.target.closest("[data-go]"); if (a) { const [k, id] = a.dataset.go.split(":"); select(k, id, !MAP.orgChart?.factionId); return; }
     const o = e.target.closest(".orrery [data-kind]"); if (o) select(o.dataset.kind, o.dataset.id, false);
   });
   panel.addEventListener("pointermove", e => { if (e.target.closest(".orrery")) hover(e); else hideToast(); });
@@ -1003,7 +1036,7 @@
   // deep links: index.html#body:artisans (or #system:intima, #faction:fas, ...) opens that item
   function openFromHash() {
     const m = /^#(\w+):(.+)$/.exec(location.hash); if (!m) return;
-    try { select(m[1], decodeURIComponent(m[2])); } catch { /* unknown item: ignore */ }
+    try { if (m[1] === "structure") MAP.orgChart.open(...decodeURIComponent(m[2]).split(":")); else select(m[1], decodeURIComponent(m[2])); } catch { /* unknown item: ignore */ }
   }
   let loaded = false;
   MAP.load = data => {
@@ -1033,5 +1066,6 @@
   }
 })();
 </script>
+<script src="orgchart.js"></script>
 </body>
 </html>

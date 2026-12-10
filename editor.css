@@ -120,3 +120,5 @@ button.link { background: none; border: 0; color: #9fd3ff; cursor: pointer; font
   .editing.inspecting:not(.previewing) #controls { right: 26px; bottom: calc(46vh + 22px); }
   #ed-bar { top: 8px; }
 }
+.ed-inner h5 { margin: 14px 0 4px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ed-inner .ed-list .ed-list { margin-left: 2px; }

@@ -118,7 +118,14 @@ Borders, sectors, lanes and passes are Bézier shapes:
   - `name`, `short` (the map label), `color`, `pending` (lore still to come)
   - `territory`: a list of shapes
   - `labelAt: [x, y]` moves the label; `labelOffset: [dx, dy]` nudges it by screen pixels
-  - `institutions`: `[{ id, name, aka, parent, seat, desc, lore }]`. `parent` is another institution's id; `seat` is a world's id.
+  - `institutions`: `[{ id, name, aka, kind, parent, link, unknown, seat, ranks, relations, desc, lore }]`. These make up the faction's **structure chart** (the Structure button on its panel, or `#structure:<faction id>`).
+    - `parent`: the institution it answers to. `seat`: a world's id.
+    - `link`: how certain the `parent` link is. Leave it out for a direct link; `"indirect"` draws a dotted line (it answers to that body, levels in between unknown); `"suspected"` draws a dashed line with a "?".
+    - `kind`: shown on its box (Military, Science…). A kind like Law, Charter or Treaty draws it as a rounded document box.
+    - `unknown: true`: a dashed placeholder box for a body known only to exist.
+    - `ranks`: a chain of command inside it, top to bottom: `[{ id, name, unit, desc, unknown, relations }]`. `unit` is what the rank commands; `unknown: true` marks the ranks not on record.
+    - `relations`: ties that aren't chain of command, drawn as red dashed arrows: `[{ to, label }]`. `to` is an institution's or a rank's id; e.g. `{ "to": "federation-laws", "label": "Veto power" }`.
+    - In the editor, open the chart from the faction's form. Drag a box onto another to move it under that one (or onto empty space for the top level), click a line to cycle direct / levels unknown / suspected, and use **+** on a box to add a branch under it.
 - **`sectors`**
   - `id`, `name`, `faction`
   - `shape`: optional. Without one, the sector is listed but not drawn.

@@ -13,6 +13,7 @@ factions, lanes and phenomena for flavor-text toasts; click anything for a detai
 - `index.html` — the map itself (rendering, pan/zoom, toasts, search). No build step, no dependencies.
 - `data.json` — all of the world content: factions, sectors, systems, planets, lanes, labels. Edit it in the editor,
   or by hand with `tools/galaxydata.py` (keeps the editor's layout). The format is described in [EDITING.md](EDITING.md).
+- `orgchart.js` — the faction structure charts.
 - `editor.js`, `editor.css` — the in-browser editor, loaded only at `#edit`.
 
 ## Running it locally

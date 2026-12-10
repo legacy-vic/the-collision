@@ -67,7 +67,90 @@
       ],
       "desc":"A corporate nation risen to dominance in the Celta galaxy, driven by an endless quest for power and profit.",
       "source":"Nexton internal record",
-      "lore":"A formidable intergalactic nation that has risen to prominence within the Celta galaxy. With its uniquely corporate structure and seemingly endless quest for power and profit, Nexton has become a dominant force, wielding significant influence over its territories and beyond.\n\nAt the heart of Nexton lies the core worlds, Patria, Nerum, and Mirfair. All of which have been stripped of a majority of their resources due to the rapid expansion and proliferation of the cities governed by the strict corporatocracy; a fate that seems to be inevitable for any planet absorbed into the nation. Nexton operates as a powerful conglomerate, with a hierarchy of executives, board members, and divisions overseeing various sectors.\n\nNexton's economy is dominant within the Celta galaxy. Its industrial and manufacturing branches produce a vast array of goods, ranging from advanced weaponry and vehicles to consumer-focused products such as electronics, body modifications, and luxury items. The company's constant expansion leads to the construction of factories and plantations wherever needed, further fueling its economic growth.\n\nNexton maintains diplomatic relationships with other large factions and nations within The Collision. While publicly promoting diplomacy and peaceful resolutions, Nexton is willing to take any means necessary to achieve its goals, even at the cost of lives, in situations outside of the public eye. Nexton's reputation as a corporate powerhouse and its daunting military force keep rival powers at bay."
+      "lore":"A formidable intergalactic nation that has risen to prominence within the Celta galaxy. With its uniquely corporate structure and seemingly endless quest for power and profit, Nexton has become a dominant force, wielding significant influence over its territories and beyond.\n\nAt the heart of Nexton lies the core worlds, Patria, Nerum, and Mirfair. All of which have been stripped of a majority of their resources due to the rapid expansion and proliferation of the cities governed by the strict corporatocracy; a fate that seems to be inevitable for any planet absorbed into the nation. Nexton operates as a powerful conglomerate, with a hierarchy of executives, board members, and divisions overseeing various sectors.\n\nNexton's economy is dominant within the Celta galaxy. Its industrial and manufacturing branches produce a vast array of goods, ranging from advanced weaponry and vehicles to consumer-focused products such as electronics, body modifications, and luxury items. The company's constant expansion leads to the construction of factories and plantations wherever needed, further fueling its economic growth.\n\nNexton maintains diplomatic relationships with other large factions and nations within The Collision. While publicly promoting diplomacy and peaceful resolutions, Nexton is willing to take any means necessary to achieve its goals, even at the cost of lives, in situations outside of the public eye. Nexton's reputation as a corporate powerhouse and its daunting military force keep rival powers at bay.",
+      "institutions":[
+        {
+          "id":"nexton-ceo",
+          "name":"Acting CEO",
+          "kind":"Executive",
+          "desc":"Nexton's acting chief executive: the one authority over the armed forces besides the Director.",
+          "source":"Nexton military record"
+        },
+        {
+          "id":"nexton-armed-forces",
+          "name":"Armed Forces",
+          "kind":"Military",
+          "parent":"nexton-ceo",
+          "desc":"Nexton's military, with a naval arm and an infantry wing under a single chain of command.",
+          "source":"Nexton military record",
+          "ranks":[
+            {
+              "id":"nx-director",
+              "name":"Director",
+              "unit":"All of Nexton's armed forces",
+              "desc":"The Commander-in-chief of Nexton. Besides the acting CEO, they have absolute authority over any and all of Nexton's armed forces. In times of crisis or greater conflict, they spearhead the war effort. Otherwise they typically oversee the Marshals who handle Nexton's expansion and its conflicts with localised factions."
+            },
+            {
+              "id":"nx-grand-marshal",
+              "name":"Grand Marshal",
+              "unit":"Hand to the Director",
+              "desc":"Personal hand to the Director, tasked with assigning planetary conquests to Marshals. Ensures that all military operations run smoothly, so that the Director can focus on overseeing any galactic war efforts underway, such as those against the Onthrall and the Federation."
+            },
+            {
+              "id":"nx-marshal",
+              "name":"Marshal",
+              "unit":"Their own army and fleet",
+              "desc":"The authorities trusted with expanding Nexton's reach. Each Marshal has access to all of Nexton's firepower and forces, and can amass their own army and naval fleet to ensure that whatever designs they have for a planet are fulfilled. Marshals can also hand out assignments to A-Class AEGIS.",
+              "relations":[{"to":"aegis","label":"Assigns A-Class"}]
+            },
+            {
+              "id":"nx-admiral-general",
+              "name":"Admiral / General",
+              "unit":"Admiralty / corps",
+              "desc":"Each Admiral or General commands an admiralty or corps respectively, with one of each usually working with a Marshal to coordinate their commands down the relevant division. As they are not tasked with Nexton's expansion, they focus entirely on training, maintaining and commanding their many subordinates."
+            },
+            {
+              "id":"nx-commander",
+              "name":"Commander",
+              "unit":"Fleet / division · 2–4 per admiralty or corps",
+              "desc":"Commanders each govern a fleet or division, of which usually 2–4 make an admiralty or corps. Each answers to an Admiral or a General, depending on the body of forces they command. Commanders and higher can issue orders to C- and B-Class AEGIS.",
+              "relations":[{"to":"aegis","label":"Orders B & C-Class"}]
+            },
+            {
+              "id":"nx-brigadier",
+              "name":"Brigadier",
+              "unit":"Brigade · 4 per division",
+              "desc":"Brigadiers each command a brigade, of which usually 4 form a division. Brigades are usually charged with occupying a major city, so it is often Brigadiers who coordinate sieges on key locations in a boots-on-the-ground invasion."
+            },
+            {
+              "id":"nx-major",
+              "name":"Major",
+              "unit":"Battalion · 8 per fleet or brigade",
+              "desc":"Majors each command a battalion, of which usually 8 make a fleet or brigade. Majors tend to be the ground commanders during a battle, directing their forces' movements unless overridden by a Commander, and are usually tasked with keeping every unit in their jurisdiction in top shape."
+            },
+            {
+              "id":"nx-captain",
+              "name":"Captain",
+              "unit":"Large vessel / company · 8 per battalion",
+              "desc":"Captains command a large vessel in Nexton's naval arm, or a company in the infantry wing; there are usually 8 companies per battalion. Captains are often the head of command on the frontlines, and are actively involved in combat alongside their subordinates."
+            },
+            {
+              "id":"nx-lieutenant",
+              "name":"Lieutenant",
+              "unit":"Vessel team / platoon · 4 per company",
+              "desc":"The right hands of Captains. In the naval wing, usually the first mate of a large vessel and the leader of a small team of vessels. In the infantry wing, each commands a platoon, of which usually 4 make up a company."
+            }
+          ]
+        },
+        {
+          "id":"aegis",
+          "name":"AEGIS",
+          "unknown":true,
+          "kind":"Classed A, B and C",
+          "desc":"Graded into classes A, B and C. Marshals assign work to A-Class AEGIS; Commanders and above can order B- and C-Class.",
+          "source":"Nexton military record"
+        }
+      ]
     },
     "fas":{
       "name":"Federation of Allied Systems",
@@ -85,12 +168,42 @@
       ],
       "institutions":[
         {
+          "id":"fpa",
+          "name":"Federal Prison Authority",
+          "aka":["FPA"],
+          "seat":"morgas",
+          "desc":"The federal agency behind Morgas, the penal world, run in practice by private corporations.",
+          "source":"Nexton intelligence assessment",
+          "lore":"The Federal Prison Authority (FPA) is an agency established by the Federal Senate to oversee the administration and operation of Morgas as the Federation's designated penal world. Its jurisdiction is limited to signatories of the corresponding federal legislation, which permits participating member states to transfer convicted individuals to its facilities. Participation is voluntary and primarily employed by less developed member states lacking the resources or infrastructure to maintain extensive domestic prison systems.\n\nAlthough ostensibly a federal institution, the FPA is predominantly administered by a consortium of private corporations. These companies operate the vast majority of Morgas's penal facilities and exercise considerable influence over agency policy, making the FPA little more than a public-facing framework for what is effectively an entirely privatized industry.\n\nThe Pentarchy themselves remain outside its jurisdiction, maintaining their own correctional facilities on their respective worlds, regulated by stringent legislation. Nevertheless, their corporations are among the principal beneficiaries of the agency and its operations, enjoying both preferential access to federal contracts and remarkably generous terms as part of them.\n\nSome attempts have been made to overhaul the FPA and rectify its corruption, however, intensive corporate lobbying has largely thwarted these efforts. But the popularity of a distant planet where prisoners are sent to rot cannot be overstated.",
+          "kind":"Agency"
+        },
+        {
+          "id":"senate",
+          "name":"Federal Senate",
+          "seat":"pem-prime",
+          "desc":"One senator from every member state: long on ideals, short on passed bills.",
+          "source":"Nexton intelligence assessment",
+          "lore":"A law-making body consisting of one senator from every member state, headquartered on Pem Prime. These officials can be handpicked by local government or elected by their citizens. It aims to standardize policy across the FAS and empower member states to voice their concerns. Despite the ideals it champions, the Senate is largely ineffective: it seldom passes any bills and the few that do are typically blocked by the Security Commission. Despite these shortcomings, all member states value its existence, even the Pentarchy (if only for the impression of legitimacy).",
+          "kind":"Legislature",
+          "relations":[{"to":"fpa","label":"Established"}]
+        },
+        {
+          "id":"federation-laws",
+          "name":"Federation Laws",
+          "kind":"Law",
+          "parent":"senate",
+          "desc":"The laws the Federal Senate passes, which the FSC can veto.",
+          "source":"Nexton intelligence assessment"
+        },
+        {
           "id":"fsc",
           "name":"Federal Security Commission",
           "aka":["FSC","Pentarchy"],
           "desc":"The five founding states of the Federation, wielding near-unchecked power in the name of security.",
           "source":"Nexton intelligence assessment",
-          "lore":"A political body and military force consisting of the founding member states of the Federation, colloquially known as the Pentarchy. It wields unchecked legislative power across the FAS, due to its capacity to veto and pass any laws on the basis of security. It typically operates beyond this parameter, however, and weighs in on most matters concerning the FAS—typically at the expense of other FAS member states. It commands the greatest military power in Federation space, organized under an executor of their choosing, due to the collective wealth of its members facilitating robust investment in their combative capabilities."
+          "lore":"A political body and military force consisting of the founding member states of the Federation, colloquially known as the Pentarchy. It wields unchecked legislative power across the FAS, due to its capacity to veto and pass any laws on the basis of security. It typically operates beyond this parameter, however, and weighs in on most matters concerning the FAS—typically at the expense of other FAS member states. It commands the greatest military power in Federation space, organized under an executor of their choosing, due to the collective wealth of its members facilitating robust investment in their combative capabilities.",
+          "kind":"Council",
+          "relations":[{"to":"federation-laws","label":"Veto power"}]
         },
         {
           "id":"fdf",
@@ -99,15 +212,16 @@
           "parent":"fsc",
           "desc":"The Federation's armed forces: vast, yet far too small for the territory they must guard.",
           "source":"Nexton intelligence assessment",
-          "lore":"The armed forces at the forefront of the Federation's security and defense. Commanded by an executor who reports directly to the FSC, it is principally responsible for maintaining order across key territories of the FAS, such as the Pentarchy, and strategic locations of interest. It is a vast force, but still far too small relative to the size of the Federation, leaving large swathes of territory vulnerable to lawlessness, particularly on the border.\n\nFormerly known as the FSC Military Branch."
-        },
-        {
-          "id":"senate",
-          "name":"Federal Senate",
-          "seat":"pem-prime",
-          "desc":"One senator from every member state: long on ideals, short on passed bills.",
-          "source":"Nexton intelligence assessment",
-          "lore":"A law-making body consisting of one senator from every member state, headquartered on Pem Prime. These officials can be handpicked by local government or elected by their citizens. It aims to standardize policy across the FAS and empower member states to voice their concerns. Despite the ideals it champions, the Senate is largely ineffective: it seldom passes any bills and the few that do are typically blocked by the Security Commission. Despite these shortcomings, all member states value its existence, even the Pentarchy (if only for the impression of legitimacy)."
+          "lore":"The armed forces at the forefront of the Federation's security and defense. Commanded by an executor who reports directly to the FSC, it is principally responsible for maintaining order across key territories of the FAS, such as the Pentarchy, and strategic locations of interest. It is a vast force, but still far too small relative to the size of the Federation, leaving large swathes of territory vulnerable to lawlessness, particularly on the border.\n\nFormerly known as the FSC Military Branch.",
+          "kind":"Military",
+          "ranks":[
+            {
+              "id":"fdf-executor",
+              "name":"Executor",
+              "desc":"Commands the Federal Defense Force. Chosen by the FSC, and reports directly to it."
+            },
+            {"id":"fdf-ranks","name":"Unknown ranks","unknown":true}
+          ]
         },
         {
           "id":"fara",
@@ -115,22 +229,20 @@
           "aka":["FARA"],
           "desc":"Once devoted to civil advancement, now the Pentarchy's covert engine of unchecked projects.",
           "source":"Nexton intelligence assessment",
-          "lore":"Formerly an agency devoted to civil advancement across the Federation, it was co-opted by the Pentarchy to covertly develop and implement new technologies to aid the Federation's security interests. With little to no oversight and unfettered jurisdiction across the Federation, the agency has grown exponentially in scale. It is involved in countless projects across FAS territory—many of which have become increasingly problematic. Those we have identified range from bio-mechanical monstrosities to engineering feats encompassing entire planets."
+          "lore":"Formerly an agency devoted to civil advancement across the Federation, it was co-opted by the Pentarchy to covertly develop and implement new technologies to aid the Federation's security interests. With little to no oversight and unfettered jurisdiction across the Federation, the agency has grown exponentially in scale. It is involved in countless projects across FAS territory—many of which have become increasingly problematic. Those we have identified range from bio-mechanical monstrosities to engineering feats encompassing entire planets.",
+          "kind":"Science",
+          "parent":"fsc",
+          "ranks":[
+            {"id":"fara-executor","name":"Executor","desc":"Heads the Federal Advanced Research Agency."},
+            {"id":"fara-ranks","name":"Unknown ranks","unknown":true}
+          ]
         },
         {
           "id":"wexis-guild",
           "name":"Wexis Mining Guild",
           "seat":"wexis-iii",
-          "desc":"The guild that rose on Wexis III to mine its energy-rich crystals, fuel for the Federation's war against the Onthralls."
-        },
-        {
-          "id":"fpa",
-          "name":"Federal Prison Authority",
-          "aka":["FPA"],
-          "seat":"morgas",
-          "desc":"The federal agency behind Morgas, the penal world, run in practice by private corporations.",
-          "source":"Nexton intelligence assessment",
-          "lore":"The Federal Prison Authority (FPA) is an agency established by the Federal Senate to oversee the administration and operation of Morgas as the Federation's designated penal world. Its jurisdiction is limited to signatories of the corresponding federal legislation, which permits participating member states to transfer convicted individuals to its facilities. Participation is voluntary and primarily employed by less developed member states lacking the resources or infrastructure to maintain extensive domestic prison systems.\n\nAlthough ostensibly a federal institution, the FPA is predominantly administered by a consortium of private corporations. These companies operate the vast majority of Morgas's penal facilities and exercise considerable influence over agency policy, making the FPA little more than a public-facing framework for what is effectively an entirely privatized industry.\n\nThe Pentarchy themselves remain outside its jurisdiction, maintaining their own correctional facilities on their respective worlds, regulated by stringent legislation. Nevertheless, their corporations are among the principal beneficiaries of the agency and its operations, enjoying both preferential access to federal contracts and remarkably generous terms as part of them.\n\nSome attempts have been made to overhaul the FPA and rectify its corruption, however, intensive corporate lobbying has largely thwarted these efforts. But the popularity of a distant planet where prisoners are sent to rot cannot be overstated."
+          "desc":"The guild that rose on Wexis III to mine its energy-rich crystals, fuel for the Federation's war against the Onthralls.",
+          "kind":"Guild"
         }
       ],
       "labelOffset":[0,-24],
